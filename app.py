@@ -1276,6 +1276,15 @@ def leader_home():
     leader_info = db.execute(
         "SELECT * FROM circle_info WHERE circle_id = ?", (current_user.id,)
     ).fetchone()
+    students_row = db.execute(
+        "SELECT * FROM circle_number_of_students WHERE circle_id = ?",
+        (current_user.id,),
+    ).fetchone()
+    faculty_stats = []
+    if students_row:
+        faculty_stats = [
+            (label, students_row[col] or 0) for col, label in FACULTIES
+        ]
     return render_template(
         "campus_hub/leader/home.html",
         nav="leader",
@@ -1284,6 +1293,9 @@ def leader_home():
         follower_count=follower_count,
         leader_info=leader_info,
         schedule_text=schedule_text(leader_info),
+        faculty_stats=faculty_stats,
+        faculty_total=sum(count for _label, count in faculty_stats),
+        posts=get_posts(db, current_user.id, circle_id=current_user.id),
     )
 
 
