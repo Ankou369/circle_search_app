@@ -700,17 +700,15 @@ def inject_chat_unread():
 
 
 def render_feed(nav, active, can_post=False):
-    """ホームのフィード（学生用／サークル用で共用。タブでフォロー中・その他を絞る）。"""
+    """ホームのフィード（学生用／サークル用で共用。タブでフォロー中を絞る）。"""
     db = get_db()
     tab = request.args.get("tab", "all")
-    if tab not in ("all", "following", "others"):
+    if tab not in ("all", "following"):
         tab = "all"
     follow_list = get_follow_list(db, current_user.id)
     posts = get_posts(db, current_user.id)
     if tab == "following":
         posts = [p for p in posts if p["userid"] in follow_list]
-    elif tab == "others":
-        posts = [p for p in posts if p["userid"] not in follow_list]
     return render_template(
         "campus_hub/student/home.html",
         nav=nav,
