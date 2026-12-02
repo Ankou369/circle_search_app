@@ -763,7 +763,7 @@ def circle_list_page():
     for c in circles:
         for tag in (c["hashtags"] or "").split():
             tag_counts[tag] = tag_counts.get(tag, 0) + 1
-    all_tags = sorted(tag_counts.items(), key=lambda kv: (-kv[1], kv[0]))
+    all_tags = sorted(tag_counts.items(), key=lambda kv: (-kv[1], kv[0]))[:10]
     if cat != "all":
         circles = [c for c in circles if c["category"] == cat]
     return render_template(
