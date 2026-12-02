@@ -21,15 +21,32 @@
             </a>
         </div>
 
+        <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+            <h4 class="text-xs font-bold text-slate-500 mb-2">サークル詳細</h4>
+            {% if leader_info and (leader_info.circle_time or leader_info.circle_place or leader_info.activity_details or schedule_text or leader_info.category) %}
+            <dl class="text-xs space-y-1.5">
+                {% if leader_info.category %}<div class="flex gap-2"><dt class="font-bold text-slate-500 w-16">分類</dt><dd>{{ '運動系' if leader_info.category == 'sports' else '文化系' }}</dd></div>{% endif %}
+                {% if schedule_text %}<div class="flex gap-2"><dt class="font-bold text-slate-500 w-16">活動日</dt><dd>{{ schedule_text }}</dd></div>{% endif %}
+                {% if leader_info.circle_time %}<div class="flex gap-2"><dt class="font-bold text-slate-500 w-16">活動時間</dt><dd>{{ leader_info.circle_time }}</dd></div>{% endif %}
+                {% if leader_info.circle_place %}<div class="flex gap-2"><dt class="font-bold text-slate-500 w-16">活動場所</dt><dd>{{ leader_info.circle_place }}</dd></div>{% endif %}
+                {% if leader_info.activity_details %}<div class="flex gap-2"><dt class="font-bold text-slate-500 w-16">活動内容</dt><dd>{{ leader_info.activity_details }}</dd></div>{% endif %}
+            </dl>
+            {% else %}
+            <p class="text-xs text-slate-400">まだ情報が登録されていません</p>
+            {% endif %}
+            {% if leader_info and leader_info.hashtags %}
+            <div class="mt-3 flex flex-wrap gap-1.5">
+                {% for tag in leader_info.hashtags.split(' ') %}
+                <span class="text-[10px] font-bold text-leader-600 dark:text-leader-400 bg-leader-50 dark:bg-slate-800 px-2 py-1 rounded-full">#{{ tag }}</span>
+                {% endfor %}
+            </div>
+            {% endif %}
+        </div>
+
         <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm divide-y divide-slate-100 dark:divide-slate-800 overflow-hidden">
             <a href="/regist_circle_info/{{ current_user.id }}" class="p-3.5 flex items-center gap-3 active:bg-slate-50 dark:active:bg-slate-800 transition">
                 <div class="w-8 h-8 rounded-lg bg-leader-50 dark:bg-slate-800 text-leader-600 dark:text-leader-400 flex items-center justify-center"><i class="fa-solid fa-circle-info text-xs"></i></div>
                 <span class="flex-1 text-xs font-bold text-slate-700 dark:text-slate-200">サークル情報を登録・編集する</span>
-                <i class="fa-solid fa-chevron-right text-slate-300 text-[10px]"></i>
-            </a>
-            <a href="/circle/{{ current_user.id }}" class="p-3.5 flex items-center gap-3 active:bg-slate-50 dark:active:bg-slate-800 transition">
-                <div class="w-8 h-8 rounded-lg bg-leader-50 dark:bg-slate-800 text-leader-600 dark:text-leader-400 flex items-center justify-center"><i class="fa-solid fa-eye text-xs"></i></div>
-                <span class="flex-1 text-xs font-bold text-slate-700 dark:text-slate-200">自分のサークルページを見る</span>
                 <i class="fa-solid fa-chevron-right text-slate-300 text-[10px]"></i>
             </a>
         </div>

@@ -1283,6 +1283,7 @@ def leader_home():
         leader_circle_name=circle_display_name(db, current_user.id),
         follower_count=follower_count,
         leader_info=leader_info,
+        schedule_text=schedule_text(leader_info),
     )
 
 
