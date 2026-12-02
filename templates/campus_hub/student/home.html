@@ -41,6 +41,14 @@
             <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
             <input type="text" name="q" value="{{ q or '' }}" placeholder="投稿を検索（ハッシュタグ・キーワード）" class="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-full pl-9 pr-4 py-2 text-xs font-medium outline-none focus:ring-2 focus:ring-brand-500 transition">
         </form>
+        {% if popular_post_tags %}
+        <div class="flex flex-wrap items-center gap-1.5">
+            <span class="text-[10px] font-bold text-slate-400 mr-0.5">人気のハッシュタグ</span>
+            {% for tag, count in popular_post_tags %}
+            <a href="{{ feed_base }}?tab={{ tab }}&q={{ tag|urlencode }}" class="text-[10px] font-bold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 px-2.5 py-1 rounded-full">#{{ tag }}</a>
+            {% endfor %}
+        </div>
+        {% endif %}
         {% if q %}
         <p class="text-[11px] font-bold text-slate-500">「{{ q }}」の投稿を表示中 <a href="{{ feed_base }}?tab={{ tab }}" class="text-brand-600 dark:text-brand-400 ml-1">解除する</a></p>
         {% endif %}

@@ -710,6 +710,14 @@ def render_feed(nav, active, can_post=False):
         tab = "all"
     follow_list = get_follow_list(db, current_user.id)
     posts = get_posts(db, current_user.id)
+    # 人気のハッシュタグ（投稿に付いたタグを集計して多い順に5件）
+    post_tag_counts = {}
+    for p in posts:
+        for tag in (p["hashtags"] or "").split():
+            post_tag_counts[tag] = post_tag_counts.get(tag, 0) + 1
+    popular_post_tags = sorted(
+        post_tag_counts.items(), key=lambda kv: (-kv[1], kv[0])
+    )[:5]
     if tab == "following":
         posts = [p for p in posts if p["userid"] in follow_list]
     # 投稿検索: ハッシュタグ・タイトル・本文にキーワードを含む投稿だけ出す
@@ -732,6 +740,7 @@ def render_feed(nav, active, can_post=False):
         follow_list=follow_list,
         tab=tab,
         q=q,
+        popular_post_tags=popular_post_tags,
         can_post=can_post,
         feed_base="/" if nav == "student" else "/leader/home",
         leader_circle_name=circle_display_name(db, current_user.id) if can_post else "",
