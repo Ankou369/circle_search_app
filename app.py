@@ -1273,12 +1273,16 @@ def leader_home():
     follower_count = db.execute(
         "SELECT COUNT(*) FROM follow_table WHERE follow_id = ?", (current_user.id,)
     ).fetchone()[0]
+    leader_info = db.execute(
+        "SELECT * FROM circle_info WHERE circle_id = ?", (current_user.id,)
+    ).fetchone()
     return render_template(
         "campus_hub/leader/home.html",
         nav="leader",
         active="leader-home",
         leader_circle_name=circle_display_name(db, current_user.id),
         follower_count=follower_count,
+        leader_info=leader_info,
     )
 
 
