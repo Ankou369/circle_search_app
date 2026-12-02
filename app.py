@@ -758,6 +758,12 @@ def circle_list_page():
     if cat not in ("all", "sports", "culture"):
         cat = "all"
     circles = get_circles(db)
+    # ハッシュタグ一覧（カテゴリで絞る前の全サークルから集計し、多い順）
+    tag_counts = {}
+    for c in circles:
+        for tag in (c["hashtags"] or "").split():
+            tag_counts[tag] = tag_counts.get(tag, 0) + 1
+    all_tags = sorted(tag_counts.items(), key=lambda kv: (-kv[1], kv[0]))
     if cat != "all":
         circles = [c for c in circles if c["category"] == cat]
     return render_template(
@@ -767,6 +773,7 @@ def circle_list_page():
         circles=circles,
         cat=cat,
         categories=dict(CATEGORIES),
+        all_tags=all_tags,
     )
 
 

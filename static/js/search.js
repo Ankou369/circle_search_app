@@ -20,7 +20,27 @@ document.addEventListener('DOMContentLoaded', () => {
         if (noResult) {
             noResult.classList.toggle('hidden', visible !== 0);
         }
+
+        // ハッシュタグ一覧のチップ: 検索語と一致するものを選択状態にする
+        document.querySelectorAll('.tag-chip').forEach(chip => {
+            const on = !!keyword && (chip.dataset.tag || '').toLowerCase() === keyword;
+            chip.classList.toggle('bg-slate-900', on);
+            chip.classList.toggle('text-white', on);
+            chip.classList.toggle('bg-white', !on);
+            chip.classList.toggle('text-slate-600', !on);
+        });
     };
+
+    // チップをタップしたらそのタグで絞り込む（もう一度タップで解除）
+    document.querySelectorAll('.tag-chip').forEach(chip => {
+        chip.addEventListener('click', () => {
+            const tag = chip.dataset.tag || '';
+            const current = input.value.trim().replace(/#/g, '');
+            input.value = (current === tag) ? '' : tag;
+            filter();
+            hideSuggest();
+        });
+    });
 
     // 候補の元データ: 表示中のカードからサークル名とハッシュタグを集める
     const candidates = [];
