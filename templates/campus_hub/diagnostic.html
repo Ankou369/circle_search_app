@@ -28,6 +28,17 @@
                     <span class="text-[10px] font-bold text-slate-400">{{ label }}</span>
                 </div>
                 <p class="text-sm font-bold text-slate-800 dark:text-slate-100 mb-3">{{ student_q }}</p>
+                {% if gender_step %}
+                <div class="space-y-2">
+                    {% for value, text in [('male', '男性'), ('female', '女性'), ('none', '無回答')] %}
+                    <label class="block cursor-pointer">
+                        <input type="radio" name="gender" value="{{ value }}" required class="peer sr-only" {% if answer == value %}checked{% endif %}>
+                        <span class="block text-center px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 text-xs font-bold text-slate-500 peer-checked:bg-brand-500 peer-checked:text-white peer-checked:border-brand-500">{{ text }}</span>
+                    </label>
+                    {% endfor %}
+                </div>
+                <p class="text-[10px] text-slate-400 mt-2">男性と答えた場合は「女子」とつくサークル、女性と答えた場合は「男子」とつくサークルが結果に表示されなくなります。</p>
+                {% else %}
                 <div class="flex flex-wrap gap-1.5">
                     {% for v in range(1, 11) %}
                     <label class="cursor-pointer">
@@ -40,6 +51,7 @@
                     <span>1：全くあてはまらない</span>
                     <span>10：とてもあてはまる</span>
                 </div>
+                {% endif %}
             </div>
             <button type="submit" class="w-full bg-brand-500 text-white font-bold py-3 rounded-xl text-sm mt-5">{% if step < total %}次の質問へ{% else %}診断する{% endif %}</button>
             {% if step > 1 %}

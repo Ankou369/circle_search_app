@@ -1102,18 +1102,34 @@ def diagnostic():
         return redirect("/leader")
     total = len(DIAGNOSTIC_QUESTIONS)
     keys = [key for key, _l, _s, _c in DIAGNOSTIC_QUESTIONS]
+    gender_step = total + 1  # 最後に性別（男性/女性/無回答）を聞く
+    total_steps = total + 1
 
     def render_step(step, error=None):
+        if step == gender_step:
+            return render_template(
+                "campus_hub/diagnostic.html",
+                step=step,
+                total=total_steps,
+                percent=100,
+                key="gender",
+                label="性別",
+                student_q="性別を教えてください",
+                gender_step=True,
+                answer=session.get("diag_gender"),
+                error=error,
+            )
         key, label, student_q, _circle_q = DIAGNOSTIC_QUESTIONS[step - 1]
         saved = session.get("diag_answers", {})
         return render_template(
             "campus_hub/diagnostic.html",
             step=step,
-            total=total,
-            percent=round(step / total * 100),
+            total=total_steps,
+            percent=round(step / total_steps * 100),
             key=key,
             label=label,
             student_q=student_q,
+            gender_step=False,
             answer=saved.get(key),
             error=error,
         )
@@ -1123,8 +1139,59 @@ def diagnostic():
             step = int(request.form.get("step", "1"))
         except ValueError:
             step = 1
-        if not 1 <= step <= total:
+        if not 1 <= step <= total_steps:
             step = 1
+        if step == gender_step:
+            gender = request.form.get("gender")
+            if gender not in ("male", "female", "none"):
+                return render_step(gender_step, error="いずれかを選んでください。")
+            session["diag_gender"] = gender
+            saved = dict(session.get("diag_answers", {}))
+            missing = [i + 1 for i, k in enumerate(keys) if k not in saved]
+            if missing:
+                return redirect(f"/diagnostic/questions?step={missing[0]}")
+            answers = [saved[k] for k in keys]
+            session.pop("diag_answers", None)
+            session.pop("diag_gender", None)
+            db = get_db()
+            results = []
+            for row in db.execute("SELECT * FROM circle_diagnostic").fetchall():
+                results.append(
+                    {
+                        "circle_id": row["circle_id"],
+                        "name": circle_display_name(db, row["circle_id"]),
+                        "score": diagnostic_score(answers, row),
+                    }
+                )
+            # 性別が逆のサークル（男性→「女子」とつく等）は結果に載せない
+            if gender == "male":
+                results = [r for r in results if "女子" not in r["name"]]
+            elif gender == "female":
+                results = [r for r in results if "男子" not in r["name"]]
+            results.sort(key=lambda r: (r["score"], r["name"]))
+            if results:
+                db.execute(
+                    "INSERT INTO diagnostic_history (user_id, answers, results, created_at)"
+                    " VALUES (?, ?, ?, ?)",
+                    (
+                        current_user.id,
+                        ",".join(str(a) for a in answers),
+                        json.dumps(
+                            [
+                                {"circle_id": r["circle_id"], "score": r["score"]}
+                                for r in results
+                            ]
+                        ),
+                        datetime.now().strftime("%Y-%m-%d %H:%M"),
+                    ),
+                )
+                db.commit()
+            return render_template(
+                "campus_hub/diagnostic_result.html",
+                results=results,
+                answers=answers,
+                gender=gender,
+            )
         key = keys[step - 1]
         raw = request.form.get(key)
         try:
@@ -1136,60 +1203,19 @@ def diagnostic():
         saved = dict(session.get("diag_answers", {}))
         saved[key] = value
         session["diag_answers"] = saved
-        if step < total:
-            return redirect(f"/diagnostic/questions?step={step + 1}")
-        # 最終問題: 10問そろっていなければ、最初の未回答へ戻す
-        missing = [i + 1 for i, k in enumerate(keys) if k not in saved]
-        if missing:
-            return redirect(f"/diagnostic/questions?step={missing[0]}")
-        answers = [saved[k] for k in keys]
-        session.pop("diag_answers", None)
-        db = get_db()
-        results = []
-        for row in db.execute("SELECT * FROM circle_diagnostic").fetchall():
-            results.append(
-                {
-                    "circle_id": row["circle_id"],
-                    "name": circle_display_name(db, row["circle_id"]),
-                    "score": diagnostic_score(answers, row),
-                }
-            )
-        # スコアが小さい（相性が良い）順、同点は名前順
-        results.sort(key=lambda r: (r["score"], r["name"]))
-        if results:
-            # マイページで直近1回分を表示するため、履歴に保存する
-            db.execute(
-                "INSERT INTO diagnostic_history (user_id, answers, results, created_at)"
-                " VALUES (?, ?, ?, ?)",
-                (
-                    current_user.id,
-                    ",".join(str(a) for a in answers),
-                    json.dumps(
-                        [
-                            {"circle_id": r["circle_id"], "score": r["score"]}
-                            for r in results
-                        ]
-                    ),
-                    datetime.now().strftime("%Y-%m-%d %H:%M"),
-                ),
-            )
-            db.commit()
-        return render_template(
-            "campus_hub/diagnostic_result.html",
-            results=results,
-            answers=answers,
-        )
+        return redirect(f"/diagnostic/questions?step={step + 1}")
 
     # GET: step 指定がなければ最初から（前回の途中回答は破棄する）
     step_param = request.args.get("step")
     if step_param is None:
         session.pop("diag_answers", None)
+        session.pop("diag_gender", None)
         return redirect("/diagnostic/questions?step=1")
     try:
         step = int(step_param)
     except ValueError:
         step = 1
-    if not 1 <= step <= total:
+    if not 1 <= step <= total_steps:
         step = 1
     return render_step(step)
 

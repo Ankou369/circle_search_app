@@ -8,6 +8,11 @@
         <a href="/diagnostic" class="flex items-center gap-1 bg-brand-50 dark:bg-slate-800 text-brand-600 dark:text-brand-400 text-[11px] font-bold px-2.5 py-1.5 rounded-full"><i class="fa-solid fa-house"></i>診断ホーム</a>
     </div>
     <div class="flex-1 p-4 max-w-md mx-auto w-full">
+        {% if gender == 'male' %}
+        <p class="text-[11px] font-bold text-slate-500 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 mb-4">男性と回答したため、「女子」とつくサークルは結果に含めていません。</p>
+        {% elif gender == 'female' %}
+        <p class="text-[11px] font-bold text-slate-500 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 mb-4">女性と回答したため、「男子」とつくサークルは結果に含めていません。</p>
+        {% endif %}
         {% if results %}
         <div class="text-center mb-5">
             <div class="text-4xl mb-2">🎉</div>
