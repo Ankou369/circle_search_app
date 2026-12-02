@@ -11,7 +11,7 @@
     </div>
     <div class="flex-1 p-3 space-y-2 pb-24">
         {% if all_tags %}
-        <div class="flex gap-1.5 overflow-x-auto pb-1">
+        <div class="flex flex-wrap gap-1.5">
             {% for tag, count in all_tags %}
             <button type="button" class="tag-chip flex-shrink-0 px-3 py-1.5 rounded-full bg-white border border-slate-200 text-[11px] font-bold text-slate-600" data-tag="{{ tag }}">#{{ tag }}</button>
             {% endfor %}
