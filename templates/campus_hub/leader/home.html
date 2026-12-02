@@ -16,10 +16,6 @@
         <div>
             <h3 class="text-xs font-black mb-2">クイックアクション</h3>
             <div class="space-y-2">
-                <a href="#post-form" class="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-3 rounded-xl flex items-center justify-between active:scale-95 transition shadow-sm">
-                    <div class="flex items-center gap-3"><div class="w-8 h-8 rounded-lg bg-leader-50 dark:bg-slate-800 text-leader-600 dark:text-leader-400 flex items-center justify-center"><i class="fa-solid fa-pen text-xs"></i></div><span class="text-xs font-bold">活動情報を登録する</span></div>
-                    <i class="fa-solid fa-chevron-right text-slate-300 text-[10px]"></i>
-                </a>
                 <a href="/regist_circle_info/{{ current_user.id }}" class="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-3 rounded-xl flex items-center justify-between active:scale-95 transition shadow-sm">
                     <div class="flex items-center gap-3"><div class="w-8 h-8 rounded-lg bg-leader-50 dark:bg-slate-800 text-leader-600 dark:text-leader-400 flex items-center justify-center"><i class="fa-solid fa-circle-info text-xs"></i></div><span class="text-xs font-bold">サークル情報を登録・編集する</span></div>
                     <i class="fa-solid fa-chevron-right text-slate-300 text-[10px]"></i>
@@ -31,27 +27,6 @@
             </div>
         </div>
 
-        <form id="post-form" action="/post" method="POST" enctype="multipart/form-data" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm space-y-3">
-            <h3 class="text-xs font-black"><i class="fa-solid fa-pen mr-1.5 text-leader-600 dark:text-leader-400"></i>活動情報を投稿</h3>
-            <input type="hidden" name="name" value="{{ leader_circle_name }}">
-            <div>
-                <label class="text-[11px] font-bold text-slate-500 ml-1">タイトル</label>
-                <input type="text" name="title" placeholder="新入生歓迎会のお知らせ" class="w-full mt-1 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2.5 text-sm outline-none focus:border-leader-500 focus:bg-white dark:focus:bg-slate-800 transition">
-            </div>
-            <div>
-                <label class="text-[11px] font-bold text-slate-500 ml-1">内容</label>
-                <textarea name="comment" rows="3" placeholder="活動内容や新歓の詳細を書いてください" class="w-full mt-1 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2.5 text-sm outline-none focus:border-leader-500 focus:bg-white dark:focus:bg-slate-800 transition" required></textarea>
-            </div>
-            <div>
-                <label class="text-[11px] font-bold text-slate-500 ml-1">画像（任意）</label>
-                <input type="file" name="image" accept="image/*" class="w-full mt-1 text-xs text-slate-500">
-            </div>
-            <div>
-                <label class="text-[11px] font-bold text-slate-500 ml-1">ハッシュタグ（任意）</label>
-                <input type="text" name="hashtags" placeholder="例： 新歓 ライブ 初心者歓迎" class="w-full mt-1 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2.5 text-sm outline-none focus:border-leader-500 focus:bg-white dark:focus:bg-slate-800 transition">
-            </div>
-            <button type="submit" class="w-full bg-slate-900 text-white font-bold text-sm py-3 rounded-xl shadow-lg active:scale-95 transition">投稿する</button>
-        </form>
     </div>
 </div>
 {% endblock %}
