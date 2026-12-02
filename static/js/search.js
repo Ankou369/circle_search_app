@@ -39,6 +39,23 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const hideSuggest = () => { if (box) box.classList.add('hidden'); };
 
+    // キーボードで選んでいる候補（-1 = 未選択）
+    let activeIndex = -1;
+    let currentHits = [];
+    let suggestButtons = [];
+
+    const paintActive = () => {
+        suggestButtons.forEach((btn, i) => {
+            btn.classList.toggle('bg-slate-100', i === activeIndex);
+        });
+    };
+
+    const selectCandidate = (c) => {
+        input.value = c.value;
+        filter();
+        hideSuggest();
+    };
+
     const renderSuggest = () => {
         if (!box) return;
         const keyword = input.value.trim().toLowerCase().replace(/#/g, '');
@@ -53,7 +70,10 @@ document.addEventListener('DOMContentLoaded', () => {
             .slice(0, 8);
         if (!hits.length) { hideSuggest(); return; }
         box.innerHTML = '';
-        hits.forEach(c => {
+        currentHits = hits;
+        suggestButtons = [];
+        activeIndex = -1;
+        hits.forEach((c, idx) => {
             const btn = document.createElement('button');
             btn.type = 'button';
             btn.className = 'w-full flex items-center gap-2 px-3 py-2.5 text-left text-xs font-bold hover:bg-slate-50 active:bg-slate-100';
@@ -68,10 +88,13 @@ document.addEventListener('DOMContentLoaded', () => {
             // blur より先に拾えるよう mousedown で確定する
             btn.addEventListener('mousedown', (e) => {
                 e.preventDefault();
-                input.value = c.value;
-                filter();
-                hideSuggest();
+                selectCandidate(c);
             });
+            btn.addEventListener('mouseenter', () => {
+                activeIndex = idx;
+                paintActive();
+            });
+            suggestButtons.push(btn);
             box.appendChild(btn);
         });
         box.classList.remove('hidden');
@@ -80,7 +103,26 @@ document.addEventListener('DOMContentLoaded', () => {
     input.addEventListener('input', () => { filter(); renderSuggest(); });
     input.addEventListener('focus', renderSuggest);
     input.addEventListener('blur', () => setTimeout(hideSuggest, 120));
-    input.addEventListener('keydown', (e) => { if (e.key === 'Escape') hideSuggest(); });
+    input.addEventListener('keydown', (e) => {
+        // IMEの変換中は矢印・Enterを横取りしない（変換操作を邪魔しない）
+        if (e.isComposing) return;
+        if (e.key === 'Escape') { hideSuggest(); return; }
+        if (!box || box.classList.contains('hidden')) return;
+        if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+            e.preventDefault();
+            const n = suggestButtons.length;
+            if (!n) return;
+            activeIndex = e.key === 'ArrowDown'
+                ? (activeIndex + 1) % n
+                : (activeIndex - 1 + n) % n;
+            paintActive();
+        } else if (e.key === 'Enter') {
+            if (activeIndex >= 0 && currentHits[activeIndex]) {
+                e.preventDefault();
+                selectCandidate(currentHits[activeIndex]);
+            }
+        }
+    });
 
     // 詳細ページのハッシュタグから来たとき（/list?q=音楽系）は最初から絞り込む
     const q = new URLSearchParams(window.location.search).get('q');
