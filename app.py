@@ -1273,6 +1273,9 @@ def leader_home():
     follower_count = db.execute(
         "SELECT COUNT(*) FROM follow_table WHERE follow_id = ?", (current_user.id,)
     ).fetchone()[0]
+    following_count = db.execute(
+        "SELECT COUNT(*) FROM follow_table WHERE user_id = ?", (current_user.id,)
+    ).fetchone()[0]
     leader_info = db.execute(
         "SELECT * FROM circle_info WHERE circle_id = ?", (current_user.id,)
     ).fetchone()
@@ -1291,6 +1294,7 @@ def leader_home():
         active="leader-home",
         leader_circle_name=circle_display_name(db, current_user.id),
         follower_count=follower_count,
+        following_count=following_count,
         leader_info=leader_info,
         schedule_text=schedule_text(leader_info),
         faculty_stats=faculty_stats,

@@ -14,11 +14,17 @@
             {% endif %}
             <h3 class="text-sm font-bold text-slate-800 dark:text-slate-100">{{ leader_circle_name }}</h3>
             <p class="text-[10px] text-slate-500 mt-1">@{{ current_user.id }} ・ 幹部アカウント</p>
-            <a href="/leader/followers" class="mt-3 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-center gap-2 active:opacity-70 transition">
-                <span class="text-[11px] font-bold text-slate-500">フォロワー</span>
-                <span class="text-sm font-black text-leader-600 dark:text-leader-400">{{ follower_count }}人</span>
-                <i class="fa-solid fa-chevron-right text-slate-300 text-[10px]"></i>
-            </a>
+            <div class="mt-3 pt-3 border-t border-slate-100 dark:border-slate-800 flex">
+                <a href="/leader/followers" class="flex-1 flex items-center justify-center gap-2 active:opacity-70 transition">
+                    <span class="text-[11px] font-bold text-slate-500">フォロワー</span>
+                    <span class="text-sm font-black text-leader-600 dark:text-leader-400">{{ follower_count }}人</span>
+                    <i class="fa-solid fa-chevron-right text-slate-300 text-[10px]"></i>
+                </a>
+                <div class="flex-1 flex items-center justify-center gap-2 border-l border-slate-100 dark:border-slate-800">
+                    <span class="text-[11px] font-bold text-slate-500">フォロー中</span>
+                    <span class="text-sm font-black text-leader-600 dark:text-leader-400">{{ following_count }}人</span>
+                </div>
+            </div>
         </div>
 
         <div>
