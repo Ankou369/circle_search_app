@@ -1,21 +1,21 @@
 {% extends "base.html" %}
 
 {% block content %}
-<div class="min-h-screen w-full bg-slate-50 text-slate-800">
+<div class="min-h-screen w-full bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100">
     <div class="max-w-md mx-auto p-4 space-y-4">
         <div class="flex items-center gap-3 pt-2">
             <a href="/circle/{{ circle_id }}" class="text-slate-400 text-sm"><i class="fa-solid fa-chevron-left"></i></a>
             <span class="font-bold text-sm">サークル情報の登録</span>
         </div>
 
-        <form method="POST" enctype="multipart/form-data" class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+        <form method="POST" enctype="multipart/form-data" class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
             <div>
                 <label class="block text-[10px] font-bold text-slate-500 mb-1">サークルのロゴ</label>
                 <div class="flex items-center gap-3">
                     {% if circle_info and circle_info.logo_path %}
-                    <img src="/uploads/{{ circle_info.logo_path }}" class="w-14 h-14 rounded-2xl object-cover border border-slate-200" alt="現在のロゴ">
+                    <img src="/uploads/{{ circle_info.logo_path }}" class="w-14 h-14 rounded-2xl object-cover border border-slate-200 dark:border-slate-800" alt="現在のロゴ">
                     {% else %}
-                    <div class="w-14 h-14 rounded-2xl bg-slate-100 flex items-center justify-center text-xl flex-shrink-0">🎓</div>
+                    <div class="w-14 h-14 rounded-2xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-xl flex-shrink-0">🎓</div>
                     {% endif %}
                     <div class="flex-1">
                         <input type="file" name="logo" accept="image/*" class="w-full text-xs text-slate-500 file:mr-2 file:px-3 file:py-1.5 file:rounded-full file:border-0 file:bg-leader-600 file:text-white file:text-[11px] file:font-bold">
@@ -26,11 +26,11 @@
             <div>
                 <label class="block text-[10px] font-bold text-slate-500 mb-1">サークル・部活名</label>
                 <input type="text" name="circle_name" value="{{ circle_info.circle_name if circle_info else '' }}"
-                       class="w-full p-3 rounded-xl bg-slate-50 border border-slate-200 text-sm">
+                       class="w-full p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm">
             </div>
             <div>
                 <label class="block text-[10px] font-bold text-slate-500 mb-1">分類（一覧の絞り込み用）</label>
-                <select name="category" class="w-full p-3 rounded-xl bg-slate-50 border border-slate-200 text-sm">
+                <select name="category" class="w-full p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm">
                     <option value="" {% if not circle_info or not circle_info.category %}selected{% endif %}>未設定</option>
                     {% for value, label in categories %}
                     <option value="{{ value }}" {% if circle_info and circle_info.category == value %}selected{% endif %}>{{ label }}</option>
@@ -40,23 +40,23 @@
             <div>
                 <label class="block text-[10px] font-bold text-slate-500 mb-1">ハッシュタグ（一覧の検索でヒットします）</label>
                 <input type="text" name="hashtags" value="{{ circle_info.hashtags if circle_info and circle_info.hashtags else '' }}" placeholder="例: 音楽系 バスケ系 初心者歓迎"
-                       class="w-full p-3 rounded-xl bg-slate-50 border border-slate-200 text-sm">
+                       class="w-full p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm">
                 <p class="text-[9px] text-slate-400 mt-1">スペース区切りで最大10個まで。「#」は付けても付けなくても大丈夫です</p>
             </div>
             <div>
                 <label class="block text-[10px] font-bold text-slate-500 mb-1">活動時間</label>
                 <input type="text" name="circle_time" value="{{ circle_info.circle_time if circle_info else '' }}" placeholder="例: 毎週火・金 18:00〜20:00"
-                       class="w-full p-3 rounded-xl bg-slate-50 border border-slate-200 text-sm">
+                       class="w-full p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm">
             </div>
             <div>
                 <label class="block text-[10px] font-bold text-slate-500 mb-1">活動場所</label>
                 <input type="text" name="circle_place" value="{{ circle_info.circle_place if circle_info else '' }}" placeholder="例: 文教キャンパス 音楽練習室"
-                       class="w-full p-3 rounded-xl bg-slate-50 border border-slate-200 text-sm">
+                       class="w-full p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm">
             </div>
             <div>
                 <label class="block text-[10px] font-bold text-slate-500 mb-1">活動内容</label>
                 <textarea name="activity_details" rows="4" placeholder="活動内容や雰囲気を書いてください"
-                          class="w-full p-3 rounded-xl bg-slate-50 border border-slate-200 text-sm">{{ circle_info.activity_details if circle_info else '' }}</textarea>
+                          class="w-full p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm">{{ circle_info.activity_details if circle_info else '' }}</textarea>
             </div>
             <div>
                 <label class="block text-[10px] font-bold text-slate-500 mb-1">活動スケジュール（カレンダー連携用）</label>
@@ -64,14 +64,14 @@
                     {% for num, label in weekdays %}
                     <label class="cursor-pointer">
                         <input type="checkbox" name="weekdays" value="{{ num }}" class="peer sr-only" {% if num in selected_weekdays %}checked{% endif %}>
-                        <span class="inline-block px-3 py-1.5 rounded-full border border-slate-200 bg-slate-50 text-[11px] font-bold text-slate-500 peer-checked:bg-leader-600 peer-checked:text-white peer-checked:border-leader-600">{{ label }}</span>
+                        <span class="inline-block px-3 py-1.5 rounded-full border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 text-[11px] font-bold text-slate-500 peer-checked:bg-leader-600 peer-checked:text-white peer-checked:border-leader-600">{{ label }}</span>
                     </label>
                     {% endfor %}
                 </div>
                 <div class="flex items-center gap-2">
-                    <input type="time" name="activity_start" value="{{ circle_info.activity_start if circle_info and circle_info.activity_start else '' }}" class="flex-1 p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm">
+                    <input type="time" name="activity_start" value="{{ circle_info.activity_start if circle_info and circle_info.activity_start else '' }}" class="flex-1 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm">
                     <span class="text-xs font-bold text-slate-400">〜</span>
-                    <input type="time" name="activity_end" value="{{ circle_info.activity_end if circle_info and circle_info.activity_end else '' }}" class="flex-1 p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm">
+                    <input type="time" name="activity_end" value="{{ circle_info.activity_end if circle_info and circle_info.activity_end else '' }}" class="flex-1 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm">
                 </div>
                 <p class="text-[10px] text-slate-400 mt-1">曜日と時刻を登録すると、フォロワーのカレンダーに活動日が表示されます</p>
             </div>
@@ -79,9 +79,9 @@
                 <label class="block text-[10px] font-bold text-slate-500 mb-1">学部別部員数</label>
                 <div class="grid grid-cols-2 gap-2">
                     {% for col, label in faculties %}
-                    <label class="flex items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
-                        <span class="text-[11px] font-bold text-slate-600">{{ label }}</span>
-                        <input type="number" name="{{ col }}" min="0" value="{{ students_row[col] if students_row else '' }}" class="w-16 p-1.5 rounded-lg bg-white border border-slate-200 text-sm text-right">
+                    <label class="flex items-center justify-between gap-2 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2">
+                        <span class="text-[11px] font-bold text-slate-600 dark:text-slate-400">{{ label }}</span>
+                        <input type="number" name="{{ col }}" min="0" value="{{ students_row[col] if students_row else '' }}" class="w-16 p-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-sm text-right">
                     </label>
                     {% endfor %}
                 </div>
@@ -91,9 +91,9 @@
                 <p class="text-[10px] text-slate-400 mb-2">10項目すべてを選ぶと、学生の相性診断のおすすめに表示されます（10 = とてもあてはまる、1 = 全くあてはまらない）。</p>
                 <div class="space-y-2">
                     {% for key, label, student_q, circle_q in diagnostic_questions %}
-                    <label class="flex items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
-                        <span class="text-[11px] font-bold text-slate-600">{{ label }}：{{ circle_q }}</span>
-                        <select name="diag_{{ key }}" class="w-20 p-1.5 rounded-lg bg-white border border-slate-200 text-sm text-right">
+                    <label class="flex items-center justify-between gap-2 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2">
+                        <span class="text-[11px] font-bold text-slate-600 dark:text-slate-400">{{ label }}：{{ circle_q }}</span>
+                        <select name="diag_{{ key }}" class="w-20 p-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-sm text-right">
                             <option value="">未設定</option>
                             {% for v in range(1, 11) %}
                             <option value="{{ v }}" {% if diag_row and diag_row[key] == v %}selected{% endif %}>{{ v }}</option>

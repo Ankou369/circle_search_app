@@ -1,54 +1,54 @@
 {% extends "campus_hub/layout.html" %}
 {% block page %}
 <!-- ダッシュボード (幹部用) -->
-<div class="flex-1 flex flex-col bg-slate-50 fade-in">
+<div class="flex-1 flex flex-col bg-slate-50 dark:bg-slate-950 fade-in">
     <div class="bg-slate-950 text-white p-4 border-b border-slate-800">
         <div class="flex items-center gap-3">
-            <div class="w-10 h-10 rounded-full bg-leader-100 flex items-center justify-center text-leader-600 font-bold">⚽️</div>
+            <div class="w-10 h-10 rounded-full bg-leader-100 flex items-center justify-center text-leader-600 dark:text-leader-400 font-bold">⚽️</div>
             <div>
                 <h2 class="text-sm font-black">{{ leader_circle_name }}</h2>
                 <p class="text-[10px] text-slate-400 font-bold">@{{ current_user.id }} ・ 管理者モード</p>
             </div>
         </div>
-        <a href="/leader/followers" class="block mt-4 bg-slate-50 rounded-xl p-2 border border-slate-100 text-center"><p class="text-[10px] text-slate-500 font-bold">フォロワー</p><p class="text-base font-black text-leader-600">{{ follower_count }}<span class="text-[10px] font-bold ml-0.5">人</span></p></a>
+        <a href="/leader/followers" class="block mt-4 bg-slate-50 dark:bg-slate-950 rounded-xl p-2 border border-slate-100 dark:border-slate-800 text-center"><p class="text-[10px] text-slate-500 font-bold">フォロワー</p><p class="text-base font-black text-leader-600 dark:text-leader-400">{{ follower_count }}<span class="text-[10px] font-bold ml-0.5">人</span></p></a>
     </div>
     <div class="flex-1 p-4 space-y-5 pb-24">
         <div>
             <h3 class="text-xs font-black mb-2">クイックアクション</h3>
             <div class="space-y-2">
-                <a href="#post-form" class="w-full bg-white border border-slate-200 p-3 rounded-xl flex items-center justify-between active:scale-95 transition shadow-sm">
-                    <div class="flex items-center gap-3"><div class="w-8 h-8 rounded-lg bg-leader-50 text-leader-600 flex items-center justify-center"><i class="fa-solid fa-pen text-xs"></i></div><span class="text-xs font-bold">活動情報を登録する</span></div>
+                <a href="#post-form" class="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-3 rounded-xl flex items-center justify-between active:scale-95 transition shadow-sm">
+                    <div class="flex items-center gap-3"><div class="w-8 h-8 rounded-lg bg-leader-50 dark:bg-slate-800 text-leader-600 dark:text-leader-400 flex items-center justify-center"><i class="fa-solid fa-pen text-xs"></i></div><span class="text-xs font-bold">活動情報を登録する</span></div>
                     <i class="fa-solid fa-chevron-right text-slate-300 text-[10px]"></i>
                 </a>
-                <a href="/leader/followers" class="w-full bg-white border border-slate-200 p-3 rounded-xl flex items-center justify-between active:scale-95 transition shadow-sm">
-                    <div class="flex items-center gap-3"><div class="w-8 h-8 rounded-lg bg-leader-50 text-leader-600 flex items-center justify-center"><i class="fa-solid fa-users text-xs"></i></div><span class="text-xs font-bold">フォロワー一覧を見る</span></div>
+                <a href="/leader/followers" class="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-3 rounded-xl flex items-center justify-between active:scale-95 transition shadow-sm">
+                    <div class="flex items-center gap-3"><div class="w-8 h-8 rounded-lg bg-leader-50 dark:bg-slate-800 text-leader-600 dark:text-leader-400 flex items-center justify-center"><i class="fa-solid fa-users text-xs"></i></div><span class="text-xs font-bold">フォロワー一覧を見る</span></div>
                     <i class="fa-solid fa-chevron-right text-slate-300 text-[10px]"></i>
                 </a>
-                <a href="/chat" class="w-full bg-white border border-slate-200 p-3 rounded-xl flex items-center justify-between active:scale-95 transition shadow-sm">
-                    <div class="flex items-center gap-3"><div class="w-8 h-8 rounded-lg bg-leader-50 text-leader-600 flex items-center justify-center"><i class="fa-regular fa-comment text-xs"></i></div><span class="text-xs font-bold">メッセージに返信する</span></div>
+                <a href="/chat" class="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-3 rounded-xl flex items-center justify-between active:scale-95 transition shadow-sm">
+                    <div class="flex items-center gap-3"><div class="w-8 h-8 rounded-lg bg-leader-50 dark:bg-slate-800 text-leader-600 dark:text-leader-400 flex items-center justify-center"><i class="fa-regular fa-comment text-xs"></i></div><span class="text-xs font-bold">メッセージに返信する</span></div>
                     <i class="fa-solid fa-chevron-right text-slate-300 text-[10px]"></i>
                 </a>
-                <a href="/regist_circle_info/{{ current_user.id }}" class="w-full bg-white border border-slate-200 p-3 rounded-xl flex items-center justify-between active:scale-95 transition shadow-sm">
-                    <div class="flex items-center gap-3"><div class="w-8 h-8 rounded-lg bg-leader-50 text-leader-600 flex items-center justify-center"><i class="fa-solid fa-circle-info text-xs"></i></div><span class="text-xs font-bold">サークル情報を登録・編集する</span></div>
+                <a href="/regist_circle_info/{{ current_user.id }}" class="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-3 rounded-xl flex items-center justify-between active:scale-95 transition shadow-sm">
+                    <div class="flex items-center gap-3"><div class="w-8 h-8 rounded-lg bg-leader-50 dark:bg-slate-800 text-leader-600 dark:text-leader-400 flex items-center justify-center"><i class="fa-solid fa-circle-info text-xs"></i></div><span class="text-xs font-bold">サークル情報を登録・編集する</span></div>
                     <i class="fa-solid fa-chevron-right text-slate-300 text-[10px]"></i>
                 </a>
-                <a href="/circle/{{ current_user.id }}" class="w-full bg-white border border-slate-200 p-3 rounded-xl flex items-center justify-between active:scale-95 transition shadow-sm">
-                    <div class="flex items-center gap-3"><div class="w-8 h-8 rounded-lg bg-leader-50 text-leader-600 flex items-center justify-center"><i class="fa-solid fa-eye text-xs"></i></div><span class="text-xs font-bold">自分のサークルページを見る</span></div>
+                <a href="/circle/{{ current_user.id }}" class="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-3 rounded-xl flex items-center justify-between active:scale-95 transition shadow-sm">
+                    <div class="flex items-center gap-3"><div class="w-8 h-8 rounded-lg bg-leader-50 dark:bg-slate-800 text-leader-600 dark:text-leader-400 flex items-center justify-center"><i class="fa-solid fa-eye text-xs"></i></div><span class="text-xs font-bold">自分のサークルページを見る</span></div>
                     <i class="fa-solid fa-chevron-right text-slate-300 text-[10px]"></i>
                 </a>
             </div>
         </div>
 
-        <form id="post-form" action="/post" method="POST" enctype="multipart/form-data" class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-3">
-            <h3 class="text-xs font-black"><i class="fa-solid fa-pen mr-1.5 text-leader-600"></i>活動情報を投稿</h3>
+        <form id="post-form" action="/post" method="POST" enctype="multipart/form-data" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm space-y-3">
+            <h3 class="text-xs font-black"><i class="fa-solid fa-pen mr-1.5 text-leader-600 dark:text-leader-400"></i>活動情報を投稿</h3>
             <input type="hidden" name="name" value="{{ leader_circle_name }}">
             <div>
                 <label class="text-[11px] font-bold text-slate-500 ml-1">タイトル</label>
-                <input type="text" name="title" placeholder="新入生歓迎会のお知らせ" class="w-full mt-1 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm outline-none focus:border-leader-500 focus:bg-white transition">
+                <input type="text" name="title" placeholder="新入生歓迎会のお知らせ" class="w-full mt-1 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2.5 text-sm outline-none focus:border-leader-500 focus:bg-white dark:focus:bg-slate-800 transition">
             </div>
             <div>
                 <label class="text-[11px] font-bold text-slate-500 ml-1">内容</label>
-                <textarea name="comment" rows="3" placeholder="活動内容や新歓の詳細を書いてください" class="w-full mt-1 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm outline-none focus:border-leader-500 focus:bg-white transition" required></textarea>
+                <textarea name="comment" rows="3" placeholder="活動内容や新歓の詳細を書いてください" class="w-full mt-1 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2.5 text-sm outline-none focus:border-leader-500 focus:bg-white dark:focus:bg-slate-800 transition" required></textarea>
             </div>
             <div>
                 <label class="text-[11px] font-bold text-slate-500 ml-1">画像（任意）</label>

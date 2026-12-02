@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block content %}
 {# 認証画面: 役割(role)とモード(mode)はサーバー側で決まる。タブと切替はリンク。 #}
-<div class="min-h-screen w-full bg-white flex flex-col p-5 fade-in">
+<div class="min-h-screen w-full bg-white dark:bg-slate-900 flex flex-col p-5 fade-in">
     <div class="flex-1 flex flex-col justify-center max-w-md mx-auto w-full py-8">
         <div class="text-center mb-6">
             <div class="w-14 h-14 bg-brand-600 text-white rounded-2xl mx-auto flex items-center justify-center text-2xl shadow-lg shadow-brand-200"><i class="fa-solid fa-graduation-cap"></i></div>
@@ -9,11 +9,11 @@
             <p class="text-[11px] text-slate-500 mt-1 font-medium">大学サークル検索・マッチングアプリ</p>
         </div>
 
-        <div class="bg-slate-100 p-1 rounded-xl flex mb-6 relative">
-            <a href="{{ '/signup' if mode == 'register' else '/login' }}" class="flex-1 py-2 rounded-lg text-xs font-bold text-center transition-all {{ 'bg-white shadow text-brand-600' if role == 'student' else 'text-slate-500' }}">
+        <div class="bg-slate-100 dark:bg-slate-800 p-1 rounded-xl flex mb-6 relative">
+            <a href="{{ '/signup' if mode == 'register' else '/login' }}" class="flex-1 py-2 rounded-lg text-xs font-bold text-center transition-all {{ 'bg-white dark:bg-slate-900 shadow text-brand-600 dark:text-brand-400' if role == 'student' else 'text-slate-500' }}">
                 <i class="fa-solid fa-user mr-1"></i> 個人（学生）
             </a>
-            <a href="{{ '/circle_signup' if mode == 'register' else '/circle_login' }}" class="flex-1 py-2 rounded-lg text-xs font-bold text-center transition-all {{ 'bg-white shadow text-leader-600' if role == 'leader' else 'text-slate-500' }}">
+            <a href="{{ '/circle_signup' if mode == 'register' else '/circle_login' }}" class="flex-1 py-2 rounded-lg text-xs font-bold text-center transition-all {{ 'bg-white dark:bg-slate-900 shadow text-leader-600 dark:text-leader-400' if role == 'leader' else 'text-slate-500' }}">
                 <i class="fa-solid fa-users mr-1"></i> サークル幹部
             </a>
         </div>
@@ -25,7 +25,7 @@
 
         {% with messages = get_flashed_messages() %}
         {% if messages %}
-        <div class="mb-4 text-xs font-bold text-brand-700 bg-brand-50 border border-brand-200 rounded-xl px-3 py-2">
+        <div class="mb-4 text-xs font-bold text-brand-700 bg-brand-50 dark:bg-slate-800 border border-brand-200 dark:border-brand-900 rounded-xl px-3 py-2">
             {% for message in messages %}<p>{{ message }}</p>{% endfor %}
         </div>
         {% endif %}
@@ -39,23 +39,23 @@
             {% if mode == 'register' %}
             <div>
                 <label class="text-[11px] font-bold text-slate-500 ml-1">名前</label>
-                <input type="text" name="name" placeholder="山田 太郎" class="w-full mt-1 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm outline-none focus:border-brand-500 focus:bg-white transition">
+                <input type="text" name="name" placeholder="山田 太郎" class="w-full mt-1 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2.5 text-sm outline-none focus:border-brand-500 focus:bg-white dark:focus:bg-slate-800 transition">
             </div>
             <div>
                 <label class="text-[11px] font-bold text-slate-500 ml-1">学部</label>
-                <select name="faculty" class="w-full mt-1 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm outline-none focus:border-brand-500 focus:bg-white transition text-slate-700">
+                <select name="faculty" class="w-full mt-1 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2.5 text-sm outline-none focus:border-brand-500 focus:bg-white dark:focus:bg-slate-800 transition text-slate-700 dark:text-slate-300">
                     <option>情報データ科学部</option><option>多文化社会学部</option><option>教育学部</option><option>経済学部</option><option>医学部</option><option>歯学部</option><option>薬学部</option><option>工学部</option><option>環境科学部</option><option>水産学部</option>
                 </select>
             </div>
             {% endif %}
             <div>
                 <label class="text-[11px] font-bold text-slate-500 ml-1">大学メールアドレス（ログインID）</label>
-                <input type="email" id="student-email" name="userid" value="{{ id_value or '@ms.nagasaki-u.ac.jp' }}" placeholder="taro@ms.nagasaki-u.ac.jp" class="w-full mt-1 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm outline-none focus:border-brand-500 focus:bg-white transition" required>
+                <input type="email" id="student-email" name="userid" value="{{ id_value or '@ms.nagasaki-u.ac.jp' }}" placeholder="taro@ms.nagasaki-u.ac.jp" class="w-full mt-1 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2.5 text-sm outline-none focus:border-brand-500 focus:bg-white dark:focus:bg-slate-800 transition" required>
                 {% if mode == 'register' %}<p class="text-[10px] text-slate-400 mt-1 ml-1">登録すると、このアドレス宛に確認メールが届きます。メール内のリンクを開くと登録が完了します</p>{% endif %}
             </div>
             <div>
                 <label class="text-[11px] font-bold text-slate-500 ml-1">パスワード</label>
-                <input type="password" name="password" placeholder="8文字以上" class="w-full mt-1 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm outline-none focus:border-brand-500 focus:bg-white transition" required>
+                <input type="password" name="password" placeholder="8文字以上" class="w-full mt-1 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2.5 text-sm outline-none focus:border-brand-500 focus:bg-white dark:focus:bg-slate-800 transition" required>
                 {% if mode == 'register' %}<p class="text-[10px] font-bold text-red-500 mt-1 ml-1">※ 大学のアカウントのパスワードは使用しないでください</p>{% endif %}
             </div>
             <button type="submit" class="w-full bg-slate-900 text-white font-bold text-sm py-3 rounded-xl shadow-lg mt-2 active:scale-95 transition">
@@ -67,16 +67,16 @@
             {% if mode == 'register' %}
             <div>
                 <label class="text-[11px] font-bold text-slate-500 ml-1">サークル名</label>
-                <input type="text" name="circle_name" placeholder="〇〇サークル" class="w-full mt-1 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm outline-none focus:border-leader-500 focus:bg-white transition">
+                <input type="text" name="circle_name" placeholder="〇〇サークル" class="w-full mt-1 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2.5 text-sm outline-none focus:border-leader-500 focus:bg-white dark:focus:bg-slate-800 transition">
             </div>
             {% endif %}
             <div>
                 <label class="text-[11px] font-bold text-slate-500 ml-1">サークルID</label>
-                <input type="text" name="userid" value="{{ id_value }}" placeholder="circle_xxx" class="w-full mt-1 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm outline-none focus:border-leader-500 focus:bg-white transition" required>
+                <input type="text" name="userid" value="{{ id_value }}" placeholder="circle_xxx" class="w-full mt-1 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2.5 text-sm outline-none focus:border-leader-500 focus:bg-white dark:focus:bg-slate-800 transition" required>
             </div>
             <div>
                 <label class="text-[11px] font-bold text-slate-500 ml-1">パスワード</label>
-                <input type="password" name="password" placeholder="8文字以上" class="w-full mt-1 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm outline-none focus:border-leader-500 focus:bg-white transition" required>
+                <input type="password" name="password" placeholder="8文字以上" class="w-full mt-1 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2.5 text-sm outline-none focus:border-leader-500 focus:bg-white dark:focus:bg-slate-800 transition" required>
                 {% if mode == 'register' %}<p class="text-[10px] font-bold text-red-500 mt-1 ml-1">※ 大学のアカウントのパスワードは使用しないでください</p>{% endif %}
             </div>
             <button type="submit" class="w-full bg-slate-900 text-white font-bold text-sm py-3 rounded-xl shadow-lg mt-2 active:scale-95 transition">
@@ -103,10 +103,10 @@
         <div class="mt-6 text-center">
             {% if mode == 'login' %}
             <p class="text-[11px] text-slate-500 mb-1">アカウントをお持ちでないですか？</p>
-            <a href="{{ '/circle_signup' if role == 'leader' else '/signup' }}" class="text-xs font-bold {{ 'text-leader-600' if role == 'leader' else 'text-brand-600' }}">新規登録はこちら</a>
+            <a href="{{ '/circle_signup' if role == 'leader' else '/signup' }}" class="text-xs font-bold {{ 'text-leader-600 dark:text-leader-400' if role == 'leader' else 'text-brand-600 dark:text-brand-400' }}">新規登録はこちら</a>
             {% else %}
             <p class="text-[11px] text-slate-500 mb-1">すでにアカウントをお持ちですか？</p>
-            <a href="{{ '/circle_login' if role == 'leader' else '/login' }}" class="text-xs font-bold {{ 'text-leader-600' if role == 'leader' else 'text-brand-600' }}">ログインはこちら</a>
+            <a href="{{ '/circle_login' if role == 'leader' else '/login' }}" class="text-xs font-bold {{ 'text-leader-600 dark:text-leader-400' if role == 'leader' else 'text-brand-600 dark:text-brand-400' }}">ログインはこちら</a>
             {% endif %}
         </div>
     </div>

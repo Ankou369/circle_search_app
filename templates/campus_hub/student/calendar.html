@@ -1,14 +1,14 @@
 {% extends "campus_hub/layout.html" %}
 {% block page %}
 <!-- マイカレンダー (学生用): フォロー中サークルの活動日を自動表示 -->
-<div class="flex-1 flex flex-col bg-slate-50 fade-in">
+<div class="flex-1 flex flex-col bg-slate-50 dark:bg-slate-950 fade-in">
     <div class="bg-slate-950 text-white p-3 border-b border-slate-800 sticky top-0 z-20 flex items-center justify-between">
         <a href="/calendar?ym={{ prev_ym }}" class="text-slate-300 px-2"><i class="fa-solid fa-chevron-left"></i></a>
         <h3 class="text-sm font-bold">{{ year }}年 {{ month }}月</h3>
         <a href="/calendar?ym={{ next_ym }}" class="text-slate-300 px-2"><i class="fa-solid fa-chevron-right"></i></a>
     </div>
     <div class="flex-1 p-3 pb-24 space-y-4">
-        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-3">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-3">
             <div class="grid grid-cols-7 text-center text-[10px] font-bold text-slate-400 mb-1">
                 {% for label in weekday_labels %}<div>{{ label }}</div>{% endfor %}
             </div>
@@ -16,11 +16,11 @@
             <div class="grid grid-cols-7">
                 {% for cell in week %}
                 {% set wd = loop.index0 %}
-                <div class="min-h-14 p-1 border-t border-slate-100">
+                <div class="min-h-14 p-1 border-t border-slate-100 dark:border-slate-800">
                     {% if cell %}
-                    <div class="text-[10px] font-bold {{ 'text-white bg-brand-600 rounded-full w-4 h-4 flex items-center justify-center' if cell.is_today else 'text-slate-600' }}">{{ cell.day }}</div>
+                    <div class="text-[10px] font-bold {{ 'text-white bg-brand-600 rounded-full w-4 h-4 flex items-center justify-center' if cell.is_today else 'text-slate-600 dark:text-slate-400' }}">{{ cell.day }}</div>
                     {% for event in cell.events %}
-                    <button type="button" data-event data-name="{{ event.name }}" data-title="{{ event.title or '' }}" data-date="{{ month }}月{{ cell.day }}日（{{ weekday_labels[wd] }}）" data-time="{% if event.start %}{{ event.start }}{% if event.end %}〜{{ event.end }}{% endif %}{% else %}時間未定{% endif %}" data-place="{{ event.place or '' }}" data-url="/circle/{{ event.circle_id }}" class="block w-full text-left mt-0.5 text-[8px] font-bold rounded px-1 py-0.5 truncate {{ 'bg-amber-50 text-amber-700' if event.title else 'bg-brand-50 text-brand-700' }}">{{ event.title or event.name }}</button>
+                    <button type="button" data-event data-name="{{ event.name }}" data-title="{{ event.title or '' }}" data-date="{{ month }}月{{ cell.day }}日（{{ weekday_labels[wd] }}）" data-time="{% if event.start %}{{ event.start }}{% if event.end %}〜{{ event.end }}{% endif %}{% else %}時間未定{% endif %}" data-place="{{ event.place or '' }}" data-url="/circle/{{ event.circle_id }}" class="block w-full text-left mt-0.5 text-[8px] font-bold rounded px-1 py-0.5 truncate {{ 'bg-amber-50 text-amber-700' if event.title else 'bg-brand-50 dark:bg-slate-800 text-brand-700' }}">{{ event.title or event.name }}</button>
                     {% endfor %}
                     {% endif %}
                 </div>
@@ -32,11 +32,11 @@
         <div>
             <h4 class="text-[11px] font-bold text-slate-500 mb-2 px-1">{{ month }}月の活動日</h4>
             {% if month_events %}
-            <div class="bg-white rounded-xl border border-slate-200 divide-y divide-slate-100">
+            <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 divide-y divide-slate-100 dark:divide-slate-800">
                 {% for event in month_events %}
                 <button type="button" data-event data-name="{{ event.name }}" data-title="{{ event.title or '' }}" data-date="{{ event.date.month }}月{{ event.date.day }}日（{{ weekday_labels[event.date.weekday()] }}）" data-time="{% if event.start %}{{ event.start }}{% if event.end %}〜{{ event.end }}{% endif %}{% else %}時間未定{% endif %}" data-place="{{ event.place or '' }}" data-url="/circle/{{ event.circle_id }}" class="p-3 flex items-center gap-3 w-full text-left">
                     <div class="text-center w-10 flex-shrink-0">
-                        <div class="text-sm font-black text-slate-800">{{ event.date.day }}</div>
+                        <div class="text-sm font-black text-slate-800 dark:text-slate-100">{{ event.date.day }}</div>
                         <div class="text-[9px] font-bold text-slate-400">{{ weekday_labels[event.date.weekday()] }}曜</div>
                     </div>
                     <div class="flex-1 min-w-0">
@@ -63,12 +63,12 @@
 <!-- 予定タップ時の詳細ポップアップ（薄く浮き上がって表示） -->
 <div id="event-popup" class="fixed inset-0 z-50 hidden items-center justify-center p-6">
     <div id="event-popup-backdrop" class="absolute inset-0 bg-slate-900/40"></div>
-    <div id="event-popup-card" class="relative bg-white rounded-2xl shadow-2xl w-full max-w-xs p-5 text-center">
+    <div id="event-popup-card" class="relative bg-white dark:bg-slate-900 rounded-2xl shadow-2xl w-full max-w-xs p-5 text-center">
         <button type="button" id="event-popup-close" class="absolute top-2.5 right-3 text-slate-300 text-base"><i class="fa-solid fa-xmark"></i></button>
         <div class="text-3xl mb-2">📅</div>
-        <h3 id="event-popup-name" class="text-sm font-black text-slate-800"></h3>
+        <h3 id="event-popup-name" class="text-sm font-black text-slate-800 dark:text-slate-100"></h3>
         <p id="event-popup-title" class="text-xs font-black text-amber-600 mt-1"></p>
-        <p id="event-popup-date" class="text-xs font-bold text-brand-600 mt-1.5"></p>
+        <p id="event-popup-date" class="text-xs font-bold text-brand-600 dark:text-brand-400 mt-1.5"></p>
         <p id="event-popup-time" class="text-xs text-slate-500 mt-0.5"></p>
         <p id="event-popup-place" class="text-xs text-slate-500 mt-0.5"></p>
         <a id="event-popup-link" href="#" class="inline-block mt-4 px-5 py-2 rounded-full bg-brand-600 text-white text-xs font-bold">サークルページを見る</a>

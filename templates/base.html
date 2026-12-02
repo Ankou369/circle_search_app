@@ -6,11 +6,19 @@
 
     <title>{% block title %}CampusHub{% endblock %}</title>
 
+    <!-- ダークモード: 保存済みテーマを描画前に適用する（チラつき防止） -->
+    <script>
+        if (localStorage.getItem('campushub-theme') === 'dark') {
+            document.documentElement.classList.add('dark');
+        }
+    </script>
+
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         // 独自カラー: brand = 学生向け (indigo), leader = 幹部向け (emerald)
         tailwind.config = {
+            darkMode: 'class',
             theme: {
                 extend: {
                     colors: {
@@ -54,10 +62,24 @@
     <script src="{{ url_for('static', filename='js/search.js') }}" defer></script>
 </head>
 
-<body class="min-h-screen bg-slate-50 text-slate-800">
+<body class="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-200">
 
     {% block content %}
     {% endblock %}
+
+    <!-- ダークモード切替（マイページの設定パネルから使う） -->
+    <script>
+        function campusToggleTheme(checkbox) {
+            const dark = checkbox.checked;
+            document.documentElement.classList.toggle('dark', dark);
+            localStorage.setItem('campushub-theme', dark ? 'dark' : 'light');
+            document.querySelectorAll('[data-theme-toggle]').forEach(el => { el.checked = dark; });
+        }
+        document.addEventListener('DOMContentLoaded', () => {
+            const dark = document.documentElement.classList.contains('dark');
+            document.querySelectorAll('[data-theme-toggle]').forEach(el => { el.checked = dark; });
+        });
+    </script>
 
 </body>
 </html>

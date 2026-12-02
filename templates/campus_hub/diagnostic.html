@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block content %}
 <!-- 相性診断（1問ずつ表示・進捗バーつき。回答はセッションに保存され、最後に結果を表示） -->
-<div class="min-h-screen w-full flex flex-col bg-slate-50 relative z-40">
+<div class="min-h-screen w-full flex flex-col bg-slate-50 dark:bg-slate-950 relative z-40">
     <div class="bg-slate-950/95 backdrop-blur px-4 py-3 flex justify-between items-center border-b border-slate-800 text-white">
         <a href="/diagnostic" class="w-8 text-slate-300"><i class="fa-solid fa-chevron-left"></i></a>
         <span class="font-bold text-sm">相性診断</span>
@@ -10,10 +10,10 @@
     <div class="flex-1 p-4 max-w-md mx-auto w-full">
         <div class="mb-5">
             <div class="flex justify-between items-center mb-1.5">
-                <span class="text-[11px] font-black text-slate-600">質問 {{ step }} / {{ total }}</span>
+                <span class="text-[11px] font-black text-slate-600 dark:text-slate-400">質問 {{ step }} / {{ total }}</span>
                 <span class="text-[11px] font-bold text-slate-400">{% if step < total %}あと {{ total - step }} 問{% else %}最後の質問です{% endif %}</span>
             </div>
-            <div class="h-2 bg-slate-200 rounded-full overflow-hidden">
+            <div class="h-2 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
                 <div class="h-full bg-brand-500 rounded-full transition-all duration-300" style="width: {{ percent }}%"></div>
             </div>
         </div>
@@ -22,17 +22,17 @@
         {% endif %}
         <form method="POST" action="/diagnostic/questions">
             <input type="hidden" name="step" value="{{ step }}">
-            <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm">
                 <div class="flex items-center gap-2 mb-1">
-                    <span class="text-[10px] font-black bg-brand-50 text-brand-600 px-2 py-0.5 rounded-full">Q{{ step }}</span>
+                    <span class="text-[10px] font-black bg-brand-50 dark:bg-slate-800 text-brand-600 dark:text-brand-400 px-2 py-0.5 rounded-full">Q{{ step }}</span>
                     <span class="text-[10px] font-bold text-slate-400">{{ label }}</span>
                 </div>
-                <p class="text-sm font-bold text-slate-800 mb-3">{{ student_q }}</p>
+                <p class="text-sm font-bold text-slate-800 dark:text-slate-100 mb-3">{{ student_q }}</p>
                 <div class="flex flex-wrap gap-1.5">
                     {% for v in range(1, 11) %}
                     <label class="cursor-pointer">
                         <input type="radio" name="{{ key }}" value="{{ v }}" required class="peer sr-only" {% if answer == v %}checked{% endif %}>
-                        <span class="inline-block w-8 text-center px-0 py-1.5 rounded-full border border-slate-200 bg-slate-50 text-[11px] font-bold text-slate-500 peer-checked:bg-brand-500 peer-checked:text-white peer-checked:border-brand-500">{{ v }}</span>
+                        <span class="inline-block w-8 text-center px-0 py-1.5 rounded-full border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 text-[11px] font-bold text-slate-500 peer-checked:bg-brand-500 peer-checked:text-white peer-checked:border-brand-500">{{ v }}</span>
                     </label>
                     {% endfor %}
                 </div>

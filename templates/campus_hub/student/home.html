@@ -1,7 +1,7 @@
 {% extends "campus_hub/layout.html" %}
 {% block page %}
 <!-- フィード (学生用ホーム) -->
-<div class="flex-1 flex flex-col bg-slate-50 fade-in">
+<div class="flex-1 flex flex-col bg-slate-50 dark:bg-slate-950 fade-in">
     <div class="bg-slate-950 text-white px-4 py-3 border-b border-slate-800 sticky top-0 z-20 flex justify-between items-center">
         <h1 class="text-base font-black tracking-tight">NUCS</h1>
         <div class="flex items-center gap-2">
@@ -14,16 +14,16 @@
     </div>
     <div class="flex-1 p-4 space-y-4 pb-24">
         {% if can_post %}
-        <form id="post-form" action="/post" method="POST" enctype="multipart/form-data" class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-3">
-            <h3 class="text-xs font-black"><i class="fa-solid fa-pen mr-1.5 text-leader-600"></i>活動情報を投稿</h3>
+        <form id="post-form" action="/post" method="POST" enctype="multipart/form-data" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm space-y-3">
+            <h3 class="text-xs font-black"><i class="fa-solid fa-pen mr-1.5 text-leader-600 dark:text-leader-400"></i>活動情報を投稿</h3>
             <input type="hidden" name="name" value="{{ leader_circle_name }}">
             <div>
                 <label class="text-[11px] font-bold text-slate-500 ml-1">タイトル</label>
-                <input type="text" name="title" placeholder="新入生歓迎会のお知らせ" class="w-full mt-1 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm outline-none focus:border-leader-500 focus:bg-white transition">
+                <input type="text" name="title" placeholder="新入生歓迎会のお知らせ" class="w-full mt-1 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2.5 text-sm outline-none focus:border-leader-500 focus:bg-white dark:focus:bg-slate-800 transition">
             </div>
             <div>
                 <label class="text-[11px] font-bold text-slate-500 ml-1">内容</label>
-                <textarea name="comment" rows="3" placeholder="活動内容や新歓の詳細を書いてください" class="w-full mt-1 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm outline-none focus:border-leader-500 focus:bg-white transition" required></textarea>
+                <textarea name="comment" rows="3" placeholder="活動内容や新歓の詳細を書いてください" class="w-full mt-1 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2.5 text-sm outline-none focus:border-leader-500 focus:bg-white dark:focus:bg-slate-800 transition" required></textarea>
             </div>
             <div>
                 <label class="text-[11px] font-bold text-slate-500 ml-1">画像（任意）</label>
@@ -33,18 +33,18 @@
         </form>
         {% endif %}
         <div class="flex gap-2">
-            <a href="{{ feed_base }}?tab=all" class="px-4 py-1.5 rounded-full text-xs font-bold {{ 'bg-slate-900 text-white' if tab == 'all' else 'bg-white border border-slate-200 text-slate-500' }}">すべて</a>
-            <a href="{{ feed_base }}?tab=following" class="px-4 py-1.5 rounded-full text-xs font-bold {{ 'bg-slate-900 text-white' if tab == 'following' else 'bg-white border border-slate-200 text-slate-500' }}">フォロー中</a>
-            <a href="{{ feed_base }}?tab=others" class="px-4 py-1.5 rounded-full text-xs font-bold {{ 'bg-slate-900 text-white' if tab == 'others' else 'bg-white border border-slate-200 text-slate-500' }}">その他</a>
+            <a href="{{ feed_base }}?tab=all" class="px-4 py-1.5 rounded-full text-xs font-bold {{ 'bg-slate-900 text-white' if tab == 'all' else 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-500' }}">すべて</a>
+            <a href="{{ feed_base }}?tab=following" class="px-4 py-1.5 rounded-full text-xs font-bold {{ 'bg-slate-900 text-white' if tab == 'following' else 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-500' }}">フォロー中</a>
+            <a href="{{ feed_base }}?tab=others" class="px-4 py-1.5 rounded-full text-xs font-bold {{ 'bg-slate-900 text-white' if tab == 'others' else 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-500' }}">その他</a>
         </div>
         {% if posts %}
             {% for post in posts %}
-            <article class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
+            <article class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm">
                 <div class="p-3 flex items-center gap-2.5">
                     {% if post.logo_path %}
-                    <a href="/circle/{{ post.userid }}"><img src="/uploads/{{ post.logo_path }}" class="w-9 h-9 rounded-full object-cover border border-slate-200" alt="{{ post.display_name or post.userid }}のロゴ"></a>
+                    <a href="/circle/{{ post.userid }}"><img src="/uploads/{{ post.logo_path }}" class="w-9 h-9 rounded-full object-cover border border-slate-200 dark:border-slate-800" alt="{{ post.display_name or post.userid }}のロゴ"></a>
                     {% else %}
-                    <a href="/circle/{{ post.userid }}" class="w-9 h-9 rounded-full bg-slate-200 flex items-center justify-center font-bold text-slate-500">🏃</a>
+                    <a href="/circle/{{ post.userid }}" class="w-9 h-9 rounded-full bg-slate-200 dark:bg-slate-700 flex items-center justify-center font-bold text-slate-500">🏃</a>
                     {% endif %}
                     <div class="flex-1 min-w-0">
                         <a href="/circle/{{ post.userid }}" class="text-xs font-bold truncate block">{{ post.display_name or post.name or post.userid }}</a>
@@ -54,7 +54,7 @@
                     <form action="/follow" method="POST" class="m-0">
                         <input type="hidden" name="follow_id" value="{{ post.userid }}">
                         {% if post.userid in follow_list %}
-                        <button type="submit" class="text-[10px] font-bold bg-slate-100 text-slate-500 px-3 py-1.5 rounded-full">フォロー中</button>
+                        <button type="submit" class="text-[10px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-500 px-3 py-1.5 rounded-full">フォロー中</button>
                         {% else %}
                         <button type="submit" class="text-[10px] font-bold bg-brand-600 text-white px-3 py-1.5 rounded-full shadow-sm shadow-brand-200">フォローする</button>
                         {% endif %}
@@ -62,11 +62,11 @@
                     {% endif %}
                 </div>
                 {% if post.image_path %}
-                <div class="w-full bg-slate-100"><img src="/uploads/{{ post.image_path }}" class="w-full max-h-[28rem] object-contain mx-auto"></div>
+                <div class="w-full bg-slate-100 dark:bg-slate-800"><img src="/uploads/{{ post.image_path }}" class="w-full max-h-[28rem] object-contain mx-auto"></div>
                 {% endif %}
                 <div class="p-4">
                     {% if post.title %}<h3 class="text-sm font-bold mb-1">{{ post.title }}</h3>{% endif %}
-                    <p class="text-xs text-slate-600 leading-relaxed">{{ post.comment }}</p>
+                    <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">{{ post.comment }}</p>
                     <div class="flex items-center gap-5 mt-3 text-slate-400">
                         <form action="/like" method="POST" class="m-0">
                             <input type="hidden" name="post_id" value="{{ post.id }}">
