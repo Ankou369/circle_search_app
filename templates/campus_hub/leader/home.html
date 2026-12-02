@@ -47,13 +47,14 @@
 
         {% if faculty_stats and faculty_total %}
         <div>
-            <h4 class="text-xs font-bold text-slate-500 mb-2 px-1">学部別部員数（合計 {{ faculty_total }}人）</h4>
+            <h4 class="text-xs font-bold text-slate-500 mb-2 px-1">学部別部員数</h4>
             <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
             <dl class="text-xs space-y-1.5">
                 {% for label, count in faculty_stats %}
                 {% if count %}<div class="flex gap-2"><dt class="font-bold text-slate-500 w-28">{{ label }}</dt><dd>{{ count }}人</dd></div>{% endif %}
                 {% endfor %}
             </dl>
+            <div class="flex gap-2 text-xs border-t border-slate-100 dark:border-slate-800 mt-2.5 pt-2.5"><span class="font-bold text-slate-500 w-28">合計</span><span class="font-black text-slate-800 dark:text-slate-100">{{ faculty_total }}人</span></div>
             </div>
         </div>
         {% endif %}
