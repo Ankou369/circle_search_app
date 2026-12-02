@@ -21,8 +21,9 @@
             </a>
         </div>
 
-        <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
-            <h4 class="text-xs font-bold text-slate-500 mb-2">サークル詳細</h4>
+        <div>
+            <h4 class="text-xs font-bold text-slate-500 mb-2 px-1">サークル詳細</h4>
+            <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
             {% if leader_info and (leader_info.circle_time or leader_info.circle_place or leader_info.activity_details or schedule_text or leader_info.category) %}
             <dl class="text-xs space-y-1.5">
                 {% if leader_info.category %}<div class="flex gap-2"><dt class="font-bold text-slate-500 w-16">分類</dt><dd>{{ '運動系' if leader_info.category == 'sports' else '文化系' }}</dd></div>{% endif %}
@@ -41,16 +42,19 @@
                 {% endfor %}
             </div>
             {% endif %}
+            </div>
         </div>
 
         {% if faculty_stats and faculty_total %}
-        <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
-            <h4 class="text-xs font-bold text-slate-500 mb-2">学部別部員数（合計 {{ faculty_total }}人）</h4>
+        <div>
+            <h4 class="text-xs font-bold text-slate-500 mb-2 px-1">学部別部員数（合計 {{ faculty_total }}人）</h4>
+            <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
             <dl class="text-xs space-y-1.5">
                 {% for label, count in faculty_stats %}
                 {% if count %}<div class="flex gap-2"><dt class="font-bold text-slate-500 w-28">{{ label }}</dt><dd>{{ count }}人</dd></div>{% endif %}
                 {% endfor %}
             </dl>
+            </div>
         </div>
         {% endif %}
 
