@@ -1343,6 +1343,34 @@ def leader_followers():
     )
 
 
+@app.route("/leader/following")
+@login_required
+def leader_following():
+    if current_type() != "circle_user":
+        return redirect("/")
+    db = get_db()
+    following = db.execute(
+        """
+        SELECT follow_table.follow_id AS circle_id,
+               (SELECT circle_name FROM circle_info
+                 WHERE circle_id = follow_table.follow_id) AS name,
+               (SELECT logo_path FROM circle_info
+                 WHERE circle_id = follow_table.follow_id) AS logo_path
+          FROM follow_table
+         WHERE follow_table.user_id = ?
+         ORDER BY follow_table.id
+        """,
+        (current_user.id,),
+    ).fetchall()
+    return render_template(
+        "campus_hub/leader/following.html",
+        nav="leader",
+        active="leader-home",
+        following=following,
+        leader_circle_name=circle_display_name(db, current_user.id),
+    )
+
+
 ### 投稿 ####################################
 
 @app.route("/post", methods=["POST"])
