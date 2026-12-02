@@ -29,12 +29,24 @@
                 <label class="text-[11px] font-bold text-slate-500 ml-1">画像（任意）</label>
                 <input type="file" name="image" accept="image/*" class="w-full mt-1 text-xs text-slate-500">
             </div>
+            <div>
+                <label class="text-[11px] font-bold text-slate-500 ml-1">ハッシュタグ（任意）</label>
+                <input type="text" name="hashtags" placeholder="例： 新歓 ライブ 初心者歓迎" class="w-full mt-1 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2.5 text-sm outline-none focus:border-leader-500 focus:bg-white dark:focus:bg-slate-800 transition">
+            </div>
             <button type="submit" class="w-full bg-slate-900 text-white font-bold text-sm py-3 rounded-xl shadow-lg active:scale-95 transition">投稿する</button>
         </form>
         {% endif %}
+        <form method="GET" action="{{ feed_base }}" class="relative">
+            <input type="hidden" name="tab" value="{{ tab }}">
+            <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+            <input type="text" name="q" value="{{ q or '' }}" placeholder="投稿を検索（ハッシュタグ・キーワード）" class="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-full pl-9 pr-4 py-2 text-xs font-medium outline-none focus:ring-2 focus:ring-brand-500 transition">
+        </form>
+        {% if q %}
+        <p class="text-[11px] font-bold text-slate-500">「{{ q }}」の投稿を表示中 <a href="{{ feed_base }}?tab={{ tab }}" class="text-brand-600 dark:text-brand-400 ml-1">解除する</a></p>
+        {% endif %}
         <div class="flex gap-2">
-            <a href="{{ feed_base }}?tab=all" class="px-4 py-1.5 rounded-full text-xs font-bold {{ 'bg-slate-900 text-white' if tab == 'all' else 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-500' }}">すべて</a>
-            <a href="{{ feed_base }}?tab=following" class="px-4 py-1.5 rounded-full text-xs font-bold {{ 'bg-slate-900 text-white' if tab == 'following' else 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-500' }}">フォロー中</a>
+            <a href="{{ feed_base }}?tab=all{% if q %}&q={{ q|urlencode }}{% endif %}" class="px-4 py-1.5 rounded-full text-xs font-bold {{ 'bg-slate-900 text-white' if tab == 'all' else 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-500' }}">すべて</a>
+            <a href="{{ feed_base }}?tab=following{% if q %}&q={{ q|urlencode }}{% endif %}" class="px-4 py-1.5 rounded-full text-xs font-bold {{ 'bg-slate-900 text-white' if tab == 'following' else 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-500' }}">フォロー中</a>
         </div>
         {% if posts %}
             {% for post in posts %}
@@ -66,6 +78,13 @@
                 <div class="p-4">
                     {% if post.title %}<h3 class="text-sm font-bold mb-1">{{ post.title }}</h3>{% endif %}
                     <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">{{ post.comment }}</p>
+                    {% if post.hashtags %}
+                    <p class="mt-2 flex flex-wrap gap-1">
+                        {% for tag in post.hashtags.split(' ') %}
+                        <a href="{{ feed_base }}?q={{ tag|urlencode }}" class="text-[10px] font-bold bg-brand-50 dark:bg-slate-800 text-brand-600 dark:text-brand-400 px-2 py-0.5 rounded-full">#{{ tag }}</a>
+                        {% endfor %}
+                    </p>
+                    {% endif %}
                     <div class="flex items-center gap-5 mt-3 text-slate-400">
                         <form action="/like" method="POST" class="m-0">
                             <input type="hidden" name="post_id" value="{{ post.id }}">
@@ -85,7 +104,10 @@
         {% else %}
             <div class="text-center py-16">
                 <div class="text-4xl mb-3">📭</div>
-                {% if tab == 'following' %}
+                {% if q %}
+                <p class="text-xs font-bold text-slate-500">「{{ q }}」に合う投稿が見つかりませんでした</p>
+                <p class="text-[10px] text-slate-400 mt-1">ハッシュタグやキーワードを変えて試してみてください</p>
+                {% elif tab == 'following' %}
                 <p class="text-xs font-bold text-slate-500">フォロー中のサークルの投稿はまだありません</p>
                 <p class="text-[10px] text-slate-400 mt-1">サークルをフォローすると、その投稿だけをここで見られます</p>
                 {% else %}

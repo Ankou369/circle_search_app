@@ -125,7 +125,8 @@ def init_db():
             title TEXT,
             comment TEXT,
             image_path TEXT,
-            created_at TEXT
+            created_at TEXT,
+            hashtags TEXT
         )
     """)
     # フォロー関係
@@ -166,6 +167,8 @@ def init_db():
     post_cols = [row[1] for row in db.execute("PRAGMA table_info(post)")]
     if post_cols and "created_at" not in post_cols:
         db.execute("ALTER TABLE post ADD COLUMN created_at TEXT")
+    if post_cols and "hashtags" not in post_cols:
+        db.execute("ALTER TABLE post ADD COLUMN hashtags TEXT")
     # サークルの学部別人数
     db.execute("""
         CREATE TABLE IF NOT EXISTS circle_number_of_students (
@@ -709,6 +712,18 @@ def render_feed(nav, active, can_post=False):
     posts = get_posts(db, current_user.id)
     if tab == "following":
         posts = [p for p in posts if p["userid"] in follow_list]
+    # 投稿検索: ハッシュタグ・タイトル・本文にキーワードを含む投稿だけ出す
+    q = (request.args.get("q") or "").strip()
+    if q:
+        keyword = q.lstrip("#").lower()
+        def _hit(p):
+            tags = (p["hashtags"] or "").lower()
+            return (
+                keyword in tags
+                or keyword in (p["title"] or "").lower()
+                or keyword in (p["comment"] or "").lower()
+            )
+        posts = [p for p in posts if _hit(p)]
     return render_template(
         "campus_hub/student/home.html",
         nav=nav,
@@ -716,6 +731,7 @@ def render_feed(nav, active, can_post=False):
         posts=posts,
         follow_list=follow_list,
         tab=tab,
+        q=q,
         can_post=can_post,
         feed_base="/" if nav == "student" else "/leader/home",
         leader_circle_name=circle_display_name(db, current_user.id) if can_post else "",
@@ -1313,12 +1329,13 @@ def post():
         filename = secure_filename(image.filename)
         image.save(os.path.join("uploads", filename))
         image_path = filename
+    hashtags = " ".join(parse_hashtags(request.form.get("hashtags", "")))
     db = get_db()
     db.execute(
-        "INSERT INTO post (userid, name, title, comment, image_path, created_at)"
-        " VALUES (?, ?, ?, ?, ?, ?)",
+        "INSERT INTO post (userid, name, title, comment, image_path, created_at, hashtags)"
+        " VALUES (?, ?, ?, ?, ?, ?, ?)",
         (current_user.id, name, title, comment, image_path,
-         datetime.now().strftime("%Y-%m-%d %H:%M")),
+         datetime.now().strftime("%Y-%m-%d %H:%M"), hashtags),
     )
     db.commit()
     return redirect(request.referrer or "/leader")

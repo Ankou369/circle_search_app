@@ -36,6 +36,13 @@
             <div class="p-4">
                 {% if post.title %}<h3 class="text-sm font-bold mb-1">{{ post.title }}</h3>{% endif %}
                 <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">{{ post.comment }}</p>
+                {% if post.hashtags %}
+                <p class="mt-2 flex flex-wrap gap-1">
+                    {% for tag in post.hashtags.split(' ') %}
+                    <a href="{{ back_url }}?q={{ tag|urlencode }}" class="text-[10px] font-bold bg-brand-50 dark:bg-slate-800 text-brand-600 dark:text-brand-400 px-2 py-0.5 rounded-full">#{{ tag }}</a>
+                    {% endfor %}
+                </p>
+                {% endif %}
                 <div class="flex items-center gap-5 mt-3 text-slate-400">
                     <form action="/like" method="POST" class="m-0">
                         <input type="hidden" name="post_id" value="{{ post.id }}">
