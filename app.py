@@ -1692,6 +1692,9 @@ def follow():
 @app.route("/circle/<string:circle_id>")
 @login_required
 def circle_account(circle_id):
+    # 幹部が自分のサークル詳細を開いたらマイページへ（詳細の内容はマイページに集約済み）
+    if current_type() == "circle_user" and circle_id == current_user.id:
+        return redirect("/leader")
     db = get_db()
     circle = db.execute(
         "SELECT * FROM circle_account WHERE circle_id = ?", (circle_id,)
