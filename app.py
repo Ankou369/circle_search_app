@@ -743,7 +743,7 @@ def circle_login():
     ).fetchone()
     if circle and check_password_hash(circle["password"], password):
         login_user(User(circle_id))
-        return redirect("/leader")
+        return redirect("/leader/home")
     return render_auth("leader", "login", "IDかパスワードが誤っています。", circle_id or "")
 
 
