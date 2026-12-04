@@ -1550,6 +1550,55 @@ def leader_detail_edit():
     )
 
 
+@app.route("/leader/faculty_edit", methods=["GET", "POST"])
+@login_required
+def leader_faculty_edit():
+    """マイページの学部別部員数の編集: 学部別部員数だけを変更する。"""
+    if current_type() != "circle_user":
+        return redirect("/")
+    db = get_db()
+    if request.method == "POST":
+        counts = {}
+        for col, _label in FACULTIES:
+            try:
+                counts[col] = max(0, int(request.form.get(col) or 0))
+            except ValueError:
+                counts[col] = 0
+        cols = [col for col, _label in FACULTIES]
+        existing = db.execute(
+            "SELECT id FROM circle_number_of_students WHERE circle_id = ?",
+            (current_user.id,),
+        ).fetchone()
+        if existing:
+            assignments = ", ".join(f"{col} = ?" for col in cols)
+            db.execute(
+                f"UPDATE circle_number_of_students SET {assignments}"
+                " WHERE circle_id = ?",
+                tuple(counts[col] for col in cols) + (current_user.id,),
+            )
+        else:
+            col_names = ", ".join(cols)
+            placeholders = ", ".join("?" for _ in cols)
+            db.execute(
+                f"INSERT INTO circle_number_of_students (circle_id, {col_names})"
+                f" VALUES (?, {placeholders})",
+                (current_user.id,) + tuple(counts[col] for col in cols),
+            )
+        db.commit()
+        return redirect("/leader")
+    students_row = db.execute(
+        "SELECT * FROM circle_number_of_students WHERE circle_id = ?",
+        (current_user.id,),
+    ).fetchone()
+    return render_template(
+        "campus_hub/leader/faculty_edit.html",
+        nav="leader",
+        active="leader-home",
+        faculties=FACULTIES,
+        students_row=students_row,
+    )
+
+
 @app.route("/notifications")
 @login_required
 def notifications():
