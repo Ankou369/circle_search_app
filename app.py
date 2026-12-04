@@ -1599,6 +1599,64 @@ def leader_faculty_edit():
     )
 
 
+@app.route("/leader/diagnostic_edit", methods=["GET", "POST"])
+@login_required
+def leader_diagnostic_edit():
+    """設定から開く診断プロフィールの編集: 相性診断の10項目だけを変更する。"""
+    if current_type() != "circle_user":
+        return redirect("/")
+    db = get_db()
+    error = None
+    if request.method == "POST":
+        diag_values = []
+        diag_complete = True
+        for key, _label, _student_q, _circle_q in DIAGNOSTIC_QUESTIONS:
+            raw = request.form.get(f"diag_{key}")
+            try:
+                value = int(raw)
+                if not 1 <= value <= 10:
+                    raise ValueError
+                diag_values.append(value)
+            except (TypeError, ValueError):
+                diag_complete = False
+                break
+        if not diag_complete:
+            error = "10項目すべてを選んでください"
+        else:
+            diag_keys = [key for key, _l, _s, _c in DIAGNOSTIC_QUESTIONS]
+            existing_diag = db.execute(
+                "SELECT id FROM circle_diagnostic WHERE circle_id = ?",
+                (current_user.id,),
+            ).fetchone()
+            if existing_diag:
+                assignments = ", ".join(f"{key} = ?" for key in diag_keys)
+                db.execute(
+                    f"UPDATE circle_diagnostic SET {assignments} WHERE circle_id = ?",
+                    tuple(diag_values) + (current_user.id,),
+                )
+            else:
+                col_names = ", ".join(diag_keys)
+                placeholders = ", ".join("?" for _ in diag_keys)
+                db.execute(
+                    f"INSERT INTO circle_diagnostic (circle_id, {col_names})"
+                    f" VALUES (?, {placeholders})",
+                    (current_user.id,) + tuple(diag_values),
+                )
+            db.commit()
+            return redirect("/leader/settings")
+    diag_row = db.execute(
+        "SELECT * FROM circle_diagnostic WHERE circle_id = ?", (current_user.id,)
+    ).fetchone()
+    return render_template(
+        "campus_hub/leader/diagnostic_edit.html",
+        nav="leader",
+        active="leader-settings",
+        diagnostic_questions=DIAGNOSTIC_QUESTIONS,
+        diag_row=diag_row,
+        error=error,
+    )
+
+
 @app.route("/notifications")
 @login_required
 def notifications():
