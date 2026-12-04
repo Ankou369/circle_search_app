@@ -1485,6 +1485,71 @@ def leader_profile_edit():
     )
 
 
+@app.route("/leader/detail_edit", methods=["GET", "POST"])
+@login_required
+def leader_detail_edit():
+    """マイページのサークル詳細の編集: 分類・活動日・活動時間・活動場所・活動内容・ハッシュタグだけ。"""
+    if current_type() != "circle_user":
+        return redirect("/")
+    db = get_db()
+    info = db.execute(
+        "SELECT * FROM circle_info WHERE circle_id = ?", (current_user.id,)
+    ).fetchone()
+    if request.method == "POST":
+        category = request.form.get("category")
+        if category not in ("sports", "culture"):
+            category = None
+        circle_time = request.form.get("circle_time")
+        circle_place = request.form.get("circle_place")
+        activity_details = request.form.get("activity_details")
+        hashtags = " ".join(parse_hashtags(request.form.get("hashtags"))) or None
+        weekdays = sorted(
+            {int(d) for d in request.form.getlist("weekdays") if d.isdigit()}
+        )
+        activity_weekdays = ",".join(str(d) for d in weekdays)
+        activity_start = request.form.get("activity_start") or None
+        activity_end = request.form.get("activity_end") or None
+        if info:
+            db.execute(
+                """
+                UPDATE circle_info
+                   SET circle_time = ?, circle_place = ?, activity_details = ?,
+                       activity_weekdays = ?, activity_start = ?, activity_end = ?,
+                       category = ?, hashtags = ?
+                 WHERE circle_id = ?
+                """,
+                (circle_time, circle_place, activity_details, activity_weekdays,
+                 activity_start, activity_end, category, hashtags, current_user.id),
+            )
+        else:
+            db.execute(
+                """
+                INSERT INTO circle_info
+                    (circle_id, circle_time, circle_place, activity_details,
+                     activity_weekdays, activity_start, activity_end, category, hashtags)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                (current_user.id, circle_time, circle_place, activity_details,
+                 activity_weekdays, activity_start, activity_end, category, hashtags),
+            )
+        db.commit()
+        return redirect("/leader")
+    selected_weekdays = []
+    if info and info["activity_weekdays"]:
+        selected_weekdays = [
+            int(d) for d in info["activity_weekdays"].split(",") if d.strip().isdigit()
+        ]
+    return render_template(
+        "campus_hub/leader/detail_edit.html",
+        nav="leader",
+        active="leader-home",
+        info=info,
+        categories=CATEGORIES,
+        weekdays=WEEKDAYS,
+        selected_weekdays=selected_weekdays,
+    )
+
+
 @app.route("/notifications")
 @login_required
 def notifications():
