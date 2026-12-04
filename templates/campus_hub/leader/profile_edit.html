@@ -1,0 +1,33 @@
+{% extends "campus_hub/layout.html" %}
+{% block page %}
+<!-- プロフィール編集 (幹部用): サークル名とアイコンだけ -->
+<div class="flex-1 flex flex-col bg-slate-50 dark:bg-slate-950 fade-in">
+    <div class="bg-slate-950 text-white p-3 border-b border-slate-800 sticky top-0 z-20 flex items-center gap-3">
+        <a href="/leader" class="text-slate-300 text-sm"><i class="fa-solid fa-chevron-left"></i></a>
+        <h3 class="text-sm font-bold flex-1 text-center pr-5">プロフィールを編集</h3>
+    </div>
+    <div class="flex-1 p-4 pb-24">
+        <form method="POST" enctype="multipart/form-data" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm space-y-4">
+            {% if error %}
+            <p class="text-[11px] font-bold text-red-500 bg-red-50 dark:bg-slate-800 rounded-lg px-3 py-2">{{ error }}</p>
+            {% endif %}
+            <div class="text-center">
+                {% if info and info.logo_path %}
+                <img src="/uploads/{{ info.logo_path }}" class="w-20 h-20 rounded-full object-cover mx-auto mb-2 border border-slate-200 dark:border-slate-800" alt="">
+                {% else %}
+                <div class="w-20 h-20 rounded-full bg-leader-100 mx-auto mb-2 text-3xl flex items-center justify-center">⚽️</div>
+                {% endif %}
+                <label class="inline-block text-[10px] font-bold text-leader-600 dark:text-leader-400 bg-leader-50 dark:bg-slate-800 px-3 py-1.5 rounded-full cursor-pointer">
+                    <i class="fa-regular fa-image mr-1"></i>アイコンを変更
+                    <input type="file" name="logo" accept="image/*" class="hidden">
+                </label>
+            </div>
+            <div>
+                <label class="text-[11px] font-bold text-slate-500 ml-1">サークル名</label>
+                <input type="text" name="circle_name" value="{{ info.circle_name if info and info.circle_name else circle_name }}" class="w-full mt-1 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2.5 text-sm outline-none focus:border-leader-500 focus:bg-white dark:focus:bg-slate-800 transition" required>
+            </div>
+            <button type="submit" class="w-full bg-slate-900 text-white font-bold text-sm py-3 rounded-xl shadow-lg active:scale-95 transition">保存する</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

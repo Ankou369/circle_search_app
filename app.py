@@ -1440,6 +1440,51 @@ def leader_following():
     )
 
 
+@app.route("/leader/profile_edit", methods=["GET", "POST"])
+@login_required
+def leader_profile_edit():
+    """マイページ上部の編集: サークル名とアイコン（ロゴ）だけを編集する。"""
+    if current_type() != "circle_user":
+        return redirect("/")
+    db = get_db()
+    info = db.execute(
+        "SELECT * FROM circle_info WHERE circle_id = ?", (current_user.id,)
+    ).fetchone()
+    error = None
+    if request.method == "POST":
+        name = (request.form.get("circle_name") or "").strip()
+        if not name:
+            error = "サークル名を入力してください"
+        else:
+            logo_path = info["logo_path"] if info else None
+            logo = request.files.get("logo")
+            if logo and logo.filename:
+                logo_path = f"{current_user.id}_logo_{secure_filename(logo.filename)}"
+                logo.save(os.path.join("uploads", logo_path))
+            if info:
+                db.execute(
+                    "UPDATE circle_info SET circle_name = ?, logo_path = ?"
+                    " WHERE circle_id = ?",
+                    (name, logo_path, current_user.id),
+                )
+            else:
+                db.execute(
+                    "INSERT INTO circle_info (circle_id, circle_name, logo_path)"
+                    " VALUES (?, ?, ?)",
+                    (current_user.id, name, logo_path),
+                )
+            db.commit()
+            return redirect("/leader")
+    return render_template(
+        "campus_hub/leader/profile_edit.html",
+        nav="leader",
+        active="leader-home",
+        info=info,
+        circle_name=circle_display_name(db, current_user.id),
+        error=error,
+    )
+
+
 @app.route("/notifications")
 @login_required
 def notifications():
