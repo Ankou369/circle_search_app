@@ -163,6 +163,12 @@ def init_db():
     user_cols = [row[1] for row in db.execute("PRAGMA table_info(user)")]
     if "icon_path" not in user_cols:
         db.execute("ALTER TABLE user ADD COLUMN icon_path TEXT")
+    # お知らせ（ベル）で確認済みの最新投稿IDの列を足す
+    if "bell_seen_post_id" not in user_cols:
+        db.execute("ALTER TABLE user ADD COLUMN bell_seen_post_id INTEGER")
+    circle_cols = [row[1] for row in db.execute("PRAGMA table_info(circle_account)")]
+    if circle_cols and "bell_seen_post_id" not in circle_cols:
+        db.execute("ALTER TABLE circle_account ADD COLUMN bell_seen_post_id INTEGER")
     # 既存のDBの post テーブルにも投稿日時用の列を足す
     post_cols = [row[1] for row in db.execute("PRAGMA table_info(post)")]
     if post_cols and "created_at" not in post_cols:
@@ -433,6 +439,65 @@ def chat_unread_count(db, user_id):
     ).fetchone()[0]
 
 
+def _bell_account(db, user_id):
+    """ベルの確認時刻を持つテーブルとキーを返す（学生→user、幹部→circle_account）。"""
+    if db.execute("SELECT id FROM user WHERE userid = ?", (user_id,)).fetchone():
+        return ("user", "userid")
+    if db.execute(
+        "SELECT id FROM circle_account WHERE circle_id = ?", (user_id,)
+    ).fetchone():
+        return ("circle_account", "circle_id")
+    return None
+
+
+def bell_seen_post_id(db, user_id):
+    """ベルで確認済みの最新投稿ID。未設定なら現在の最新IDで初期化して返す。"""
+    account = _bell_account(db, user_id)
+    if not account:
+        return 0
+    table, key_col = account
+    row = db.execute(
+        f"SELECT bell_seen_post_id FROM {table} WHERE {key_col} = ?", (user_id,)
+    ).fetchone()
+    if row and row["bell_seen_post_id"] is not None:
+        return row["bell_seen_post_id"]
+    max_id = db.execute("SELECT COALESCE(MAX(id), 0) FROM post").fetchone()[0]
+    db.execute(
+        f"UPDATE {table} SET bell_seen_post_id = ? WHERE {key_col} = ?",
+        (max_id, user_id),
+    )
+    db.commit()
+    return max_id
+
+
+def mark_bell_seen(db, user_id):
+    """お知らせ画面を開いた時点で、現在の最新投稿IDまで確認済みにする。"""
+    account = _bell_account(db, user_id)
+    if not account:
+        return
+    table, key_col = account
+    max_id = db.execute("SELECT COALESCE(MAX(id), 0) FROM post").fetchone()[0]
+    db.execute(
+        f"UPDATE {table} SET bell_seen_post_id = ? WHERE {key_col} = ?",
+        (max_id, user_id),
+    )
+    db.commit()
+
+
+def bell_unread_count(db, user_id):
+    """ベルのバッジ数: 未読チャット数 + 最終確認後にフォロー中サークルがした投稿数。"""
+    total = chat_unread_count(db, user_id)
+    seen_id = bell_seen_post_id(db, user_id)
+    follow_list = get_follow_list(db, user_id)
+    if follow_list:
+        marks = ",".join("?" for _ in follow_list)
+        total += db.execute(
+            f"SELECT COUNT(*) FROM post WHERE userid IN ({marks}) AND id > ?",
+            (*follow_list, seen_id),
+        ).fetchone()[0]
+    return total
+
+
 def get_chat_room(db, room_id, user_id):
     """自分が参加者である会話だけを返す（他人の会話は None）。"""
     return db.execute(
@@ -695,9 +760,13 @@ def logout():
 def inject_chat_unread():
     """全ページの下部バー（チャットタブ）に出す未読件数を共通で渡す。"""
     if not current_user.is_authenticated:
-        return {"chat_unread": 0}
+        return {"chat_unread": 0, "bell_unread": 0}
     try:
-        return {"chat_unread": chat_unread_count(get_db(), current_user.id)}
+        db = get_db()
+        return {
+            "chat_unread": chat_unread_count(db, current_user.id),
+            "bell_unread": bell_unread_count(db, current_user.id),
+        }
     except Exception:
         return {"chat_unread": 0}
 
@@ -1368,6 +1437,77 @@ def leader_following():
         active="leader-home",
         following=following,
         leader_circle_name=circle_display_name(db, current_user.id),
+    )
+
+
+@app.route("/notifications")
+@login_required
+def notifications():
+    """ベルのお知らせ: 着信チャットとフォロー中サークルの新着投稿を新しい順に並べる。"""
+    db = get_db()
+    me = current_user.id
+    seen_id = bell_seen_post_id(db, me)
+    items = []
+    rooms = db.execute(
+        "SELECT * FROM chat_room WHERE student_id = ? OR circle_id = ?", (me, me)
+    ).fetchall()
+    for room in rooms:
+        msg = db.execute(
+            "SELECT * FROM chat_message WHERE room_id = ? AND sender_id != ?"
+            " ORDER BY id DESC LIMIT 1",
+            (room["id"], me),
+        ).fetchone()
+        if not msg:
+            continue
+        partner = chat_partner_info(db, room, me)
+        unread = db.execute(
+            "SELECT COUNT(*) FROM chat_message"
+            " WHERE room_id = ? AND sender_id != ? AND is_read = 0",
+            (room["id"], me),
+        ).fetchone()[0]
+        items.append({
+            "kind": "chat",
+            "name": partner["name"],
+            "logo_path": partner["logo_path"],
+            "text": msg["body"] or "画像が送信されました",
+            "time": msg["created_at"],
+            "url": f"/chat/room/{room['id']}",
+            "is_new": unread > 0,
+        })
+    follow_list = get_follow_list(db, me)
+    if follow_list:
+        marks = ",".join("?" for _ in follow_list)
+        posts = db.execute(
+            f"""
+            SELECT post.*,
+                   (SELECT logo_path FROM circle_info
+                     WHERE circle_id = post.userid) AS logo_path
+              FROM post
+             WHERE post.userid IN ({marks}) AND post.created_at IS NOT NULL
+             ORDER BY post.created_at DESC, post.id DESC
+             LIMIT 30
+            """,
+            tuple(follow_list),
+        ).fetchall()
+        for p in posts:
+            items.append({
+                "kind": "post",
+                "name": circle_display_name(db, p["userid"]),
+                "logo_path": p["logo_path"],
+                "text": p["title"] or p["comment"] or "",
+                "time": p["created_at"],
+                "url": f"/post/{p['id']}",
+                "is_new": p["id"] > seen_id,
+            })
+    items.sort(key=lambda x: x["time"] or "", reverse=True)
+    mark_bell_seen(db, me)
+    is_circle = current_type() == "circle_user"
+    return render_template(
+        "campus_hub/notifications.html",
+        nav="leader" if is_circle else "student",
+        active="leader-feed" if is_circle else "home",
+        items=items,
+        home_url="/leader/home" if is_circle else "/",
     )
 
 
